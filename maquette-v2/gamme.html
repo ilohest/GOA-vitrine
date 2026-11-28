@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202h">
+<link rel="stylesheet" href="style.css?v=20261206z">
 </head>
 <body class="gamme-body">
 
@@ -25,38 +25,12 @@
 
 <main id="top" class="gamme-page">
 
-<!-- ============ LA SCÈNE : la saveur en grand, 1 L et 35 cl ============ -->
-<section class="gamme" id="gamme">
-  <div class="wrap">
-    <div class="stage" data-pop>
-      <div class="stage__top">
-        <div><span class="tag tag--soft stage__tag"></span><h3 class="serif stage__title"></h3></div>
-        <div class="stage__topr"><p class="stage__desc"></p><img class="say__perso" alt=""></div>
-      </div>
-      <div class="stage__mid">
-        <div class="stage__fl" aria-hidden="true"><span></span><span></span><span></span></div>
-        <figure class="bt bt--s"><img class="stage__bottle--s" alt=""><figcaption class="bt__fmt">35 cl</figcaption></figure>
-        <figure class="bt bt--l"><img class="stage__bottle--l" alt=""><figcaption class="bt__fmt">1 L</figcaption></figure>
-      </div>
-      <div class="stage__bottom">
-        <ul class="pills"></ul>
-        <a class="btn stage__btn" href="points-de-vente.html"><span data-en="Where to buy">Trouver un point de vente</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
-      </div>
-
-        <button class="stage__arrow stage__arrow--l" aria-label="Saveur précédente"><svg viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 2 4 24l16 22"/></svg></button>
-        <button class="stage__arrow stage__arrow--r" aria-label="Saveur suivante"><svg viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l16 22L4 46"/></svg></button>
-    </div>
-    <div class="pickrow" role="group" aria-label="La gamme"></div>
-  </div>
-</section>
+<header class="gpage" data-pop>
+  <h1 class="serif" data-en="The <em>range</em>">Toute la <em>gamme</em></h1>
+</header>
 
 <!-- ============ LA GRILLE : toutes les saveurs, par format ============ -->
 <section class="gcards" id="cartes">
-  <div class="gcards__tabs" role="tablist" aria-label="Format" data-pop>
-    <button class="is-on" role="tab" data-fmt="all" data-en="All">Toutes</button>
-    <button role="tab" data-fmt="1" data-en="1 L">1 L</button>
-    <button role="tab" data-fmt="35" data-en="35 cl">35 cl</button>
-  </div>
   <div class="gcards__grid" data-cards="grid"></div>
 </section>
 
@@ -66,6 +40,8 @@
   <a class="btn" href="#" data-pro><span data-en="Pro area">Espace pro</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
 </section>
 
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rough" x="-6%" y="-10%" width="112%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></svg>
 </main>
 
 <footer class="ft">
@@ -99,6 +75,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261202h"></script>
+<script src="app.js?v=20261206z"></script>
 </body>
 </html>

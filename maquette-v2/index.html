@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <script>if(/[?&]hero=a/.test(location.search))document.documentElement.classList.add("hero-a")</script>
-<link rel="stylesheet" href="style.css?v=20261203u">
+<link rel="stylesheet" href="style.css?v=20261206z">
 </head>
 <body class="home">
 
@@ -54,15 +54,28 @@
   </div>
 </section>
 
-<!-- ============ LES SAVEURS : une rangée de cartes sous le héros ============ -->
-<section class="gstrip" id="saveurs">
-  <div class="gstrip__head">
-    <h2 class="serif" data-pop data-en="Our seven <em>flavours</em>">Nos sept <em>saveurs</em></h2>
-    <a class="btn btn--line" href="gamme.html" data-pop style="--d:.1s"><span data-en="The whole range">Toute la gamme</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
-  </div>
-  <div class="gstrip__wrap" data-pop style="--d:.15s">
-    <div class="gstrip__track" data-cards="strip"></div>
-    <button class="gstrip__next" aria-label="Saveurs suivantes"><svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h31M26 1l6 6-6 6"/></svg></button>
+<!-- ============ LA SCÈNE : la saveur en grand, 1 L et 35 cl ============ -->
+<section class="gamme" id="gamme">
+  <div class="wrap">
+    <div class="stage" data-pop>
+      <div class="stage__top">
+        <div><span class="tag tag--soft stage__tag"></span><h3 class="serif stage__title"></h3></div>
+        <div class="stage__topr"><p class="stage__desc"></p><img class="say__perso" alt=""></div>
+      </div>
+      <div class="stage__mid">
+        <div class="stage__fl" aria-hidden="true"><span></span><span></span><span></span></div>
+        <figure class="bt bt--s"><img class="stage__bottle--s" alt=""><figcaption class="bt__fmt">35 cl</figcaption></figure>
+        <figure class="bt bt--l"><img class="stage__bottle--l" alt=""><figcaption class="bt__fmt">1 L</figcaption></figure>
+      </div>
+      <div class="stage__bottom">
+        <ul class="pills"></ul>
+        <a class="btn stage__btn" href="points-de-vente.html"><span data-en="Where to buy">Trouver un point de vente</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
+      </div>
+
+        <button class="stage__arrow stage__arrow--l" aria-label="Saveur précédente"><svg viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 2 4 24l16 22"/></svg></button>
+        <button class="stage__arrow stage__arrow--r" aria-label="Saveur suivante"><svg viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l16 22L4 46"/></svg></button>
+    </div>
+    <div class="pickrow" role="group" aria-label="La gamme"></div>
   </div>
 </section>
 
@@ -82,7 +95,6 @@
 
 <!-- ============ AFFICHE : un petit dialogue ============ -->
 <section class="poster" data-pop style="margin-top:var(--void)">
-  <span class="tag tl">GOA Kombucha</span>
   <div class="poster__scene">
     <div class="stopmo poster__perso" data-frames="dancer,dancer-2" data-fps="1.5"></div>
     <div class="poster__bubble" role="status" aria-live="polite">
@@ -138,6 +150,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261203u"></script>
+<script src="app.js?v=20261206z"></script>
 </body>
 </html>

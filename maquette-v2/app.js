@@ -70,6 +70,8 @@ if (document.body.classList.contains('home')) {
   if (window.ResizeObserver) new ResizeObserver(setLogoX).observe(hdr);
 }
 addEventListener('scroll', solid, { passive: true }); solid();
+/* le bouton Espace pro, dans le menu mobile (le bouton du bandeau est masqué sous 1000 px) */
+if (nav && !q('.nav__pro')) nav.insertAdjacentHTML('beforeend', '<a class="btn nav__pro" href="#" data-pro><span>Espace pro</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>');
 const setMenu = open => { nav.classList.toggle('is-open', open); burger.setAttribute('aria-expanded', open); if (open) hdr.classList.add('is-solid'); else solid(); };
 burger.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
 nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
@@ -117,6 +119,51 @@ const silhouette = src => {
   silCache.set(src, p); return p;
 };
 
+/* version « affiche » (?scene=graphique) : bouteille en aplat, étiquette en bande, fond de la couleur de la saveur */
+/* trois couleurs par saveur, choisies pour s'accorder : le fond (la couleur de la saveur), la bouteille (sa complémentaire ou une teinte voisine, claire),
+   l'étiquette (une teinte de liaison) ; le texte reprend une version sombre du fond. [bouteille, étiquette, encre] */
+const GX = {
+  'cola-chai':          ['#f5c07a', '#ecdcc0', '#5a1218'],   /* rouge profond · caramel · crème */
+  'citron-gingembre':   ['#f7e27c', '#f2efe0', '#12305a'],   /* bleu · jaune citron (complémentaire) · crème */
+  'framboise-hibiscus': ['#f4a3b8', '#efe6cf', '#0f3d22'],   /* vert · rose (complémentaire) · crème */
+  'mangue-vanille':     ['#ffc23d', '#ecd7f2', '#3d1250'],   /* violet · jaune mangue (complémentaire) · lilas pâle */
+  'orange-cardamome':   ['#22407a', '#fdeac4', '#22407a'],   /* orange · bleu marine (complémentaire) · crème */
+  'pomme-sureau':       ['#fff2b8', '#2f5a1a', '#fff2b8'],   /* vert pomme · crème de sureau · vert forêt (analogues) */
+  'passion-mojito':     ['#ff9a62', '#fff0d2', '#0e5a6b']    /* turquoise · corail (complémentaire) · crème */
+};
+/* code-barres EAN-13 : ceux des vraies étiquettes (le chiffre de contrôle est vérifié à la construction) */
+const EAN = { 'cola-chai': '3770032153162', 'citron-gingembre': '3770032153148', 'framboise-hibiscus': '3770032153131', 'mangue-vanille': '3770032153124', 'orange-cardamome': '3770032153117', 'pomme-sureau': '3770032153193', 'passion-mojito': '3770032153346' };
+const ean13 = code => {
+  const Lc = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+  const Gc = Lc.map(c => [...c].reverse().map(b => b ^ 1).join('')).map((c, i) => c);   /* G = L inversé puis complémenté */
+  const Rc = Lc.map(c => [...c].map(b => b ^ 1).join(''));
+  const PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+  const d = [...code].map(Number); let bits = '101';
+  for (let i = 0; i < 6; i++) bits += PAR[d[0]][i] === 'L' ? Lc[d[i + 1]] : Gc[d[i + 1]];
+  bits += '01010'; for (let i = 7; i < 13; i++) bits += Rc[d[i]]; bits += '101';
+  let rects = '', x = 0;
+  while (x < bits.length) { if (bits[x] === '1') { let w = 1; while (bits[x + w] === '1') w++; const guard = x < 3 || (x >= 45 && x < 50) || x >= 92; rects += `<rect x="${x}" y="0" width="${w}" height="${guard ? 24 : 22}"/>`; x += w; } else x++; }
+  return `<svg viewBox="0 0 95 24" preserveAspectRatio="none" fill="currentColor">${rects}</svg><span>${code[0]} ${code.slice(1, 7)} ${code.slice(7)}</span>`;
+};
+/* une illustration par saveur (les dessins de la marque), posée derrière la bouteille dans la couleur de l'étiquette */
+const ILL = { 'cola-chai': 'cola1', 'citron-gingembre': 'citron', 'framboise-hibiscus': 'framboise', 'mangue-vanille': 'mangue1', 'orange-cardamome': 'orange', 'pomme-sureau': 'pomme', 'passion-mojito': 'citron' };
+const LBL = { 'orange-cardamome': ['Orange', 'Cardamome'], 'pomme-sureau': ['Pomme', 'Sureau'] };   /* noms courts, pour tenir sur deux lignes dans l'étiquette */
+/* remplit une affiche (bouteille à plat, étiquette, illustration) pour une saveur ; root = l'élément qui porte les variables de couleur */
+const gxFill = (root, p) => {
+  const g = GX[p.id];
+  root.style.setProperty('--c', p.c); root.style.setProperty('--bt', g[0]); root.style.setProperty('--lb', g[1]); root.style.setProperty('--lt', g[2]); root.style.setProperty('--gi', g[1]);
+  q('.gx__ill', root).style.setProperty('--m', `url(img/fruits/${ILL[p.id]}.webp)`);
+  qa('.gx__b', root).forEach(b => { q('.gx__bar', b).innerHTML = ean13(EAN[p.id]); q('.gx__desc', b).textContent = p.desc; q('.gx__list', b).innerHTML = [`Thé ${p.the.toLowerCase()}`, p.notes, '4,3 g de sucres', 'Bio', 'Non pasteurisé'].concat(p.isNew ? ['Nouvelle saveur'] : []).map(t => `<li>${t}</li>`).join(''); const n = LBL[p.id] || [p.a, p.b]; q('.gx__name', b).innerHTML = `<span>${n[0]}</span><em>${n[1]}</em>`; q('.gx__vol', b).textContent = b.dataset.vol; });
+};
+
+/* ---------------- 404 : la rangée des 7 affiches, une par saveur ---------------- */
+const nfRow = q('.nfr__row');
+if (nfRow) {
+  const tpl = `<span class="gx__ill"></span><div class="gx__b gx__b--l" data-vol="1 L"><span class="gx__sil"></span><div class="gx__lbl"><span class="wordmark gx__logo"></span><span class="gx__name serif"></span><span class="gx__vol serif"></span><span class="gx__tag tag">Kombucha du Périgord</span><p class="gx__desc"></p><ul class="gx__list tag"></ul><div class="gx__bar" aria-hidden="true"></div></div></div>`;
+  nfRow.innerHTML = P.map((p, i) => `<a class="nfr__p" href="produit.html?f=${i}" aria-label="${full(p)}" data-pop><span class="nfr__poster"><span class="gx" aria-hidden="true">${tpl}</span></span></a>`).join('');
+  qa('.nfr__p', nfRow).forEach((a, i) => { gxFill(q('.nfr__poster', a), P[i]); a.style.setProperty('--d', i * .06 + 's'); io.observe(a); });
+}
+
 /* ---------------- La gamme : la rangée, et la saveur survolée en grand ---------------- */
 const stage = q('.stage');
 if (stage) {
@@ -126,7 +173,7 @@ if (stage) {
   const bottle = q('.stage__bottle--l', stage), bottleS = q('.stage__bottle--s', stage), figL = q('.bt--l', stage), figS = q('.bt--s', stage), pills = q('.stage__bottom .pills', stage);
   /* trois ingrédients qui flottent autour des bouteilles, et un perso qui commente chaque saveur dans sa bulle */
   const FL = { 'cola-chai': ['cola1', 'cola2', 'cola3'], 'citron-gingembre': ['citron', 'ginger1', 'ginger2'], 'framboise-hibiscus': ['framboise', 'hibiscus'], 'mangue-vanille': ['mangue1', 'vanille', 'mangue2'], 'orange-cardamome': ['orange', 'carda'], 'pomme-sureau': ['pomme', 'sureau'], 'passion-mojito': ['citron'] };   /* jamais deux fois la même illustration */
-  const SAY = { 'cola-chai': 'gouter', 'citron-gingembre': 'montrer', 'framboise-hibiscus': 'fleurs', 'mangue-vanille': 'soleil', 'orange-cardamome': 'servir', 'pomme-sureau': 'feuilles', 'passion-mojito': 'dancer' };   /* le perso qui « dit » la description */
+  const SAY = { 'cola-chai': 'servir', 'citron-gingembre': 'servir', 'framboise-hibiscus': 'servir', 'mangue-vanille': 'servir', 'orange-cardamome': 'servir', 'pomme-sureau': 'servir', 'passion-mojito': 'servir' };   /* le même perso pour toutes les saveurs (celui de l'orange sanguine) */
   const sayImg = q('.say__perso', stage);
   const flEls = qa('.stage__fl span', stage);
   let cur = -1;
@@ -184,31 +231,106 @@ if (stage) {
 }
 
 /* ---------------- Cartes des saveurs : la rangée de l'accueil et la grille de la page Gamme ---------------- */
-const cardHTML = (p, i) => {
-  const tile = p.bottle
-    ? `<img class="gc__b gc__b--l" src="img/produits/${p.bottle}1.webp" alt="" loading="lazy"><img class="gc__b gc__b--s" src="img/produits/${p.bottle}35.webp" alt="" loading="lazy">`
-    : `<img class="gc__lbl" src="img/etiquettes/${p.id}.webp" alt="" loading="lazy">`;
-  const tags = [`Thé ${p.the.toLowerCase()}`, 'Bio', p.bottle ? '1 L · 35 cl' : '1 L'].map(t => `<i>${t}</i>`).join('');
-  return `<a class="gc${p.bottle ? '' : ' gc--no35'}" href="gamme.html?f=${i}" data-i="${i}" style="--c:${p.c}" aria-label="${full(p)}"><span class="gc__tile">${tile}</span><span class="gc__name serif"><span>${p.a}</span> <em>${p.b}</em></span><span class="gc__tags">${tags}</span></a>`;
+/* fond de chaque carte : une couleur gaie par saveur, choisie pour ressortir derrière la bouteille */
+const TILE = { 'cola-chai': '#cc5f2a', 'citron-gingembre': '#ffe198', 'framboise-hibiscus': '#da5c6b', 'mangue-vanille': '#ffcb3b', 'orange-cardamome': '#fc6531', 'pomme-sureau': '#c3df51', 'passion-mojito': '#62d7e0' };
+/* size : 'both' (les deux bouteilles sur la carte, par défaut) ; 'l' / 's' pour une seule taille */
+const cardHTML = (p, i, size = 'both') => {
+  const img = (cls, f) => `<img class="gc__b gc__b--${cls}" src="img/produits/${p.bottle}${f}.webp" alt="" loading="lazy">`;
+  const tile = !p.bottle ? `<img class="gc__lbl" src="img/etiquettes/${p.id}.webp" alt="" loading="lazy">`
+    : size === 'l' ? img('l', 1) : size === 's' ? img('s', 35) : img('l', 1) + img('s', 35);
+  const fmt = size === 'l' || !p.bottle && size !== 'both' ? '1 L' : size === 's' ? '35 cl' : p.bottle ? '1 L · 35 cl' : '1 L';
+  const tags = [`Thé ${p.the.toLowerCase()}`, 'Bio', fmt].map(t => `<i>${t}</i>`).join('');
+  return `<a class="gc gc--${size}${p.bottle ? '' : ' gc--no35'}" href="produit.html?f=${i}" data-i="${i}" data-size="${size === 's' ? 35 : 1}" style="--c:${p.c};--tile:${TILE[p.id]}" aria-label="${full(p)}${size === 'both' ? '' : ' · ' + fmt}"><span class="gc__tile">${tile}</span><span class="gc__name serif"><span>${p.a}</span> <em>${p.b}</em></span><span class="gc__tags">${tags}</span></a>`;
 };
 qa('[data-cards]').forEach(box => {
-  box.innerHTML = P.map(cardHTML).join('');
+  if (box.dataset.cards === 'more') {   /* fiche produit : les quatre saveurs qui suivent celle qu'on regarde */
+    const f = +(new URLSearchParams(location.search).get('f') || 0);
+    box.innerHTML = [1, 2, 3, 4].map(k => { const i = (f + k) % P.length; return cardHTML(P[i], i); }).join('');
+  } else box.innerHTML = P.map((p, i) => cardHTML(p, i)).join('');
+  qa('.gc__b', box).forEach(img => { const src = img.getAttribute('src'); silhouette(src).then(m => { img.style.webkitMaskImage = img.style.maskImage = `url(${m})`; img.classList.add('is-cut'); }, () => img.classList.add('is-cut')); });
   qa('.gc', box).forEach((c, i) => { c.setAttribute('data-pop', ''); c.style.setProperty('--d', Math.min(i, 6) * .06 + 's'); io.observe(c); });
 });
 document.addEventListener('click', e => {   /* sur la page Gamme, une carte rouvre la scène sur sa saveur */
   const c = e.target.closest('.gc'); if (!c || !window.__stageShow) return;
   e.preventDefault(); window.__stageShow(+c.dataset.i);
 });
-const gcards = q('.gcards');
-if (gcards) {
-  const grid = q('.gcards__grid', gcards), tabs = qa('.gcards__tabs button', gcards);
-  tabs.forEach(t => t.addEventListener('click', () => {
-    tabs.forEach(x => x.classList.toggle('is-on', x === t)); grid.dataset.fmt = t.dataset.fmt;
-    qa('.gc', grid).forEach((c, i) => { c.classList.remove('is-swap'); void c.offsetWidth; c.style.setProperty('--d', i * .05 + 's'); c.classList.add('is-swap'); });
-  }));
-}
 const gstrip = q('.gstrip');
-if (gstrip) { const tr = q('.gstrip__track', gstrip); q('.gstrip__next', gstrip).addEventListener('click', () => { const c = q('.gc', tr); tr.scrollBy({ left: (c ? c.getBoundingClientRect().width + 14 : 300) * 2, behavior: reduced ? 'auto' : 'smooth' }); }); }
+if (gstrip) {
+  const tr = q('.gstrip__track', gstrip), nx = q('.gstrip__next', gstrip), pv = q('.gstrip__prev', gstrip);
+  const by = d => { const c = q('.gc', tr); tr.scrollBy({ left: d * (c ? c.getBoundingClientRect().width + 14 : 300) * 2, behavior: reduced ? 'auto' : 'smooth' }); };
+  nx.addEventListener('click', () => by(1)); pv.addEventListener('click', () => by(-1));
+  /* chaque flèche n'apparaît que s'il reste des saveurs à voir de ce côté */
+  const sync = () => { pv.classList.toggle('is-off', tr.scrollLeft < 8); nx.classList.toggle('is-off', tr.scrollLeft > tr.scrollWidth - tr.clientWidth - 8); };
+  tr.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync(); setTimeout(sync, 600);
+}
+
+/* ---------------- Fiche produit (comme une page produit d'e-shop, sans achat : le bouton mène aux points de vente) ---------------- */
+const pdp = q('.pdp');
+if (pdp) {
+  const f = +(new URLSearchParams(location.search).get('f') || 0), i = P[f] ? f : 0, p = P[i];
+  document.title = `${full(p)} — GOA Kombucha`;
+  const views = p.bottle ? ['both', 'l', 's', 'label'] : ['label'];
+  const VN = { both: 'Les deux formats', l: '1 L', s: '35 cl', label: 'L’étiquette' };
+  const pv = (view, cls = '') => {
+    const img = (c, n) => `<img class="gc__b gc__b--${c}" src="img/produits/${p.bottle}${n}.webp" alt="">`;
+    const inner = view === 'label' ? `<img class="gc__lbl" src="img/etiquettes/${p.id}.webp" alt="">` : view === 'l' ? img('l', 1) : view === 's' ? img('s', 35) : img('l', 1) + img('s', 35);
+    return `<span class="gc__tile pv pv--${view} ${cls}" style="--tile:${TILE[p.id]}">${inner}</span>`;
+  };
+  const cut = root => qa('.gc__b', root).forEach(im => { const src = im.getAttribute('src'); silhouette(src).then(m => { im.style.webkitMaskImage = im.style.maskImage = `url(${m})`; im.classList.add('is-cut'); }, () => im.classList.add('is-cut')); });
+  const ingr = p.ingr.replace(/\s*\(texte à confirmer\)/, ''), todo = /texte à confirmer/.test(p.ingr);
+  const bio = p.the ? `Thé ${p.the.toLowerCase()}` : '';
+  const fmts = p.bottle ? [['l', '1 L'], ['s', '35 cl']] : [['label', '1 L']];
+  pdp.innerHTML = `
+    <div class="pdp__gal">
+      <div class="pdp__thumbs" role="tablist" aria-label="Vues">${views.map((v, k) => `<button class="pdp__th${k ? '' : ' is-on'}" role="tab" data-v="${v}" aria-label="${VN[v]}">${pv(v)}</button>`).join('')}</div>
+      <div class="pdp__main">${pv(views[0], 'pv--main')}</div>
+    </div>
+    <div class="pdp__info">
+      <nav class="pdp__crumb tag" aria-label="Fil d’Ariane"><a href="gamme.html">La gamme</a> <span>/</span> ${full(p)}</nav>
+      ${p.isNew ? '<span class="tag pdp__new">Nouvelle saveur</span>' : ''}
+      <h1 class="pdp__name serif" style="--c:${p.c}"><span>${p.a}</span> <em>${p.b}</em></h1>
+      <div class="pdp__fmt" role="radiogroup" aria-label="Format"><span class="tag">Format</span>${fmts.map(([v, t]) => { const on = v === views[0]; return `<button class="pdp__pill${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-v="${v}">${t}</button>`; }).join('')}</div>
+      <p class="pdp__desc">${p.desc}</p>
+      <ul class="pdp__tags"><li>${bio}</li><li>${p.notes}</li><li>Bio</li><li>Non pasteurisé</li></ul>
+      <div class="pdp__cta">
+        <a class="btn" href="points-de-vente.html"><span data-en="Find a point of sale">Trouver un point de vente</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
+      </div>
+      <p class="pdp__note tag">Pas de vente en ligne : GOA se trouve chez nos revendeurs.</p>
+      <div class="pdp__acc">
+        <details class="is-open" open><summary>Ingrédients${todo ? ' <i class="pdp__todo">à confirmer</i>' : ''}</summary><div class="pdp__body"><p>${ingr}</p></div></details>
+        <details><summary>Valeurs nutritionnelles <small>pour 100 ml</small></summary><div class="pdp__body">
+          <table class="pdp__tbl"><tr><th>Énergie</th><td>20 kcal</td></tr><tr><th>Sucres</th><td>4,3 g</td></tr><tr><th>Thé</th><td>${p.the}</td></tr></table></div></details>
+        <details><summary>Conservation</summary><div class="pdp__body"><p>À conserver au frais, à l’abri de la lumière. Boisson vivante et non pasteurisée : ouvrir doucement, elle est pétillante.</p></div></details>
+      </div>
+    </div>`;
+  const main = q('.pdp__main', pdp), ths = qa('.pdp__th', pdp), pills = qa('.pdp__pill', pdp);
+  cut(pdp);
+  const setView = v => {
+    main.innerHTML = pv(v, 'pv--main'); cut(main);
+    ths.forEach(t => t.classList.toggle('is-on', t.dataset.v === v));
+    pills.forEach(b => { const on = b.dataset.v === v; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); });
+  };
+  pdp.addEventListener('click', e => { const b = e.target.closest('.pdp__th, .pdp__pill'); if (b) setView(b.dataset.v); });
+  /* accordéons : un seul ouvert à la fois, la hauteur glisse doucement (au lieu d'un saut sec) */
+  const dur = reduced ? 0 : 620, ease = 'cubic-bezier(.22, 1, .36, 1)';
+  const slide = (d, open) => {
+    const body = q('.pdp__body', d); let from;
+    if (body._a) { from = body.getBoundingClientRect().height; body._a.cancel(); } else from = d.open ? body.scrollHeight : 0;   /* fermé : 0 (le navigateur mesure parfois le contenu caché) */
+    d.classList.toggle('is-open', open);
+    if (open) d.open = true;
+    const to = open ? body.scrollHeight : 0;
+    body.style.overflow = 'hidden';
+    const a = body._a = body.animate([{ height: from + 'px', opacity: open ? 0 : 1 }, { height: to + 'px', opacity: open ? 1 : 0 }], { duration: dur, easing: ease });
+    const end = () => { if (body._a !== a) return; body._a = null; body.style.overflow = ''; if (!open) d.open = false; };
+    a.onfinish = end; a.oncancel = () => { if (body._a === a) body._a = null; };
+  };
+  pdp.addEventListener('click', e => {
+    const s = e.target.closest('.pdp__acc summary'); if (!s) return; e.preventDefault();
+    const d = s.parentElement, open = !d.classList.contains('is-open');
+    if (open) qa('.pdp__acc details.is-open', pdp).forEach(o => slide(o, false));
+    slide(d, open);
+  });
+}
 
 /* ---------------- Espace pro ---------------- */
 const pro = q('.pro');
@@ -361,7 +483,7 @@ if (matchMedia('(pointer: fine)').matches && !reduced) {
   const label = cur.firstChild;
   const TEXTS = [
     ['.stage__arrow--l', 'Préc.'], ['.stage__arrow--r', 'Suiv.'], ['.pick', 'Voir'], ['.stage__btn', 'Trouver'],
-    ['.hero .btn', 'Découvrir'], ['.insta__grid a', 'Suivre'], ['.insta__handle', 'Suivre'], ['[data-hop]', 'Clique'], ['.poster__scene', 'Suite'], ['.stores li[data-i]', 'Voir'],
+    ['.hero .btn', 'Découvrir'], ['.insta__grid a', 'Suivre'], ['.nfr__p', 'Voir'], ['.insta__handle', 'Suivre'], ['[data-hop]', 'Clique'], ['.poster__scene', 'Suite'], ['.stores li[data-i]', 'Voir'],
     ['.hero__panel', ''], ['.stage__bottle', ''],
   ];
   let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, seen = false;
@@ -378,7 +500,7 @@ if (matchMedia('(pointer: fine)').matches && !reduced) {
     cur.classList.toggle('is-big', big); cur.classList.toggle('is-sm', small);
     label.textContent = big ? text : '';
     /* sur un fond orange ou sombre, le point passe en crème */
-    cur.classList.toggle('on-dark', !!t.closest('.ft, .wheel, .poster, .nf__bubble, .cf, .pro__box .btn, .btn:not(.btn--line)'));
+    cur.classList.toggle('on-dark', !!t.closest('.ft, .wheel, .nf__bubble, .cf, .pro__box .btn, .btn:not(.btn--line)'));
   }, { passive: true });
 }
 

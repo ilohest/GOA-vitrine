@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="scene-g">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202h">
+<link rel="stylesheet" href="style.css?v=20261206z">
 </head>
 <body class="nf-page">
 
@@ -46,9 +46,19 @@
   </div>
 
   <p class="nf__count tag tag--soft" aria-live="off"><b>0</b> <span>éclatée</span></p>
+  <a class="nf__cue" href="#rangee" aria-label="Voir la gamme"><span>La gamme</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 2v10M3 8l4 4 4-4"/></svg></a>
 </section>
 
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rough" x="-6%" y="-10%" width="112%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></svg>
+
+
+<section class="nfr" id="rangee" aria-labelledby="nfr-t">
+  <header class="nfr__head">
+    <span class="tag tag--soft" data-pop>La gamme</span>
+    <h2 class="serif" id="nfr-t" data-pop>Pas de page, mais <em>de quoi se rattraper.</em></h2>
+  </header>
+  <div class="nfr__row"></div>
+</section>
 
 </main>
 
@@ -83,6 +93,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261202h"></script>
+<script src="app.js?v=20261206z"></script>
 </body>
 </html>
