@@ -2,18 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "maquette",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4817",
-        "--directory",
-        "maquette"
-      ],
-      "port": 4817
-    },
-    {
       "name": "maquette-v2",
       "runtimeExecutable": "python3",
       "runtimeArgs": [

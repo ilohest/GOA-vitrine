@@ -696,6 +696,7 @@ main { padding-top: var(--hdr); }
 .faqs__head h2 { font-size: clamp(34px, 3.6vw, 58px); line-height: 1; }
 .faqs__head h2 em { font-style: italic; }
 .faqs__list { grid-column: 5 / 13; border-top: 1px solid var(--line); }
+.faqs__all { grid-column: 5 / 13; justify-self: end; margin-top: 28px; }
 .faqs__list details { border-bottom: 1px solid var(--line); }
 .faqs__list summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 20px 0; font-family: var(--f-display); font-size: clamp(22px, 2vw, 30px); line-height: 1.1; }
 .faqs__list summary::-webkit-details-marker { display: none; }
@@ -713,7 +714,7 @@ main { padding-top: var(--hdr); }
 .faqs__list details.is-closing summary i::before, .faqs__list details.is-closing summary i::after { background: var(--ink); }
 .faqs__list details.is-closing summary i::after { transform: rotate(90deg); }
 @media (max-width: 900px) {
-  .ct__intro, .cf, .faqs__head, .faqs__list { grid-column: 1 / -1; }
+  .ct__intro, .cf, .faqs__head, .faqs__list, .faqs__all { grid-column: 1 / -1; }
   .cf { margin-top: 40px; } .faqs__head { margin-bottom: 20px; }
 }
 
@@ -988,3 +989,85 @@ main { padding-top: var(--hdr); }
 .stage .pills li { animation: swapIn .5s var(--ease) backwards; }
 .stage .pills li:nth-child(1) { animation-delay: .1s; } .stage .pills li:nth-child(2) { animation-delay: .15s; } .stage .pills li:nth-child(3) { animation-delay: .2s; }
 .stage .pills li:nth-child(4) { animation-delay: .25s; } .stage .pills li:nth-child(5) { animation-delay: .3s; } .stage .pills li:nth-child(6) { animation-delay: .35s; }
+
+/* =========================================================
+   FAQ — une conversation qui avance au fil du scroll
+   (visiteur à droite, GOA répond à gauche)
+   ========================================================= */
+.faq-page { padding-top: 0; }
+.fc { position: relative; height: calc(100svh + 70svh + var(--n, 16) * 30svh); margin: var(--hdr) var(--frame) 0; }
+.fc__stick { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr) - var(--frame)); border-radius: 6px; overflow: hidden; background: var(--orange); color: var(--paper); --dark: #251b15; }
+
+/* intro : le gros titre, qui s'efface quand la conversation démarre */
+.fc__intro { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 28px; text-align: center; padding: 0 20px; pointer-events: none;
+  opacity: calc(1 - var(--p0, 0) * 1.25); transform: translateY(calc(var(--p0, 0) * -70px)) scale(calc(1 - var(--p0, 0) * .12)); }
+.fc__intro h1 { font-size: clamp(60px, 11vw, 190px); line-height: .9; }
+.fc__intro h1 em { font-style: italic; }
+.fc__cue { display: inline-flex; align-items: center; gap: 12px; }
+.fc__bar { position: absolute; z-index: 5; left: 22px; right: 22px; top: 18px; display: flex; justify-content: space-between; align-items: baseline; opacity: calc(var(--p0, 0) * 2 - .4); }
+.fc__count b { font-weight: 500; }
+
+/* fil de messages, calé en bas, qui remonte à chaque message */
+.fc__view { position: absolute; inset: 0 0 92px; display: flex; flex-direction: column; justify-content: flex-end; padding: 70px clamp(18px, 6vw, 120px) 8px; overflow: hidden;
+  -webkit-mask: linear-gradient(transparent 0, #000 120px); mask: linear-gradient(transparent 0, #000 120px); }
+.fc__thread { display: flex; flex-direction: column; gap: 14px; will-change: transform; }
+.fc__step { display: contents; }
+.m { margin: 0; display: none; }
+.m.is-on { display: flex; }
+
+/* le visiteur : pilule sombre, à gauche */
+.m--q { align-self: flex-end; max-width: min(34rem, 80%); }
+.m--q span { display: block; padding: 14px 24px; border-radius: 99px; background: var(--dark); color: var(--paper); font-size: clamp(16px, 1.4vw, 20px); line-height: 1.25; }
+.m--q.is-on { animation: fcq .55s var(--pop) backwards; transform-origin: 100% 100%; }
+@keyframes fcq { from { opacity: 0; transform: translateX(24px) scale(.7); } to { opacity: 1; transform: none; } }
+
+/* GOA : bulle crème, toujours le même perso en avatar, à gauche */
+.m--a { align-self: flex-start; align-items: flex-end; gap: 12px; max-width: min(46rem, 92%); transform-origin: 0 100%; }
+.m--a.is-on { animation: fca .6s var(--pop) backwards; }
+@keyframes fca { from { opacity: 0; transform: translateX(-24px) scale(.75); } to { opacity: 1; transform: none; } }
+.m__av { flex: none; order: 1; width: 58px; height: 58px; border-radius: 50%; background: var(--paper); display: grid; place-items: end center; overflow: hidden; }
+.m__av img { width: 86%; height: 100%; object-fit: contain; object-position: bottom; }
+.m__b { order: 2; padding: 18px 24px 20px; border-radius: 26px 26px 26px 6px; background: var(--paper); color: var(--ink); }
+.m__cat { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--ink-2); }
+.m__cat i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.m__b p { font-size: clamp(16px, 1.35vw, 19px); line-height: 1.45; }
+/* « en train d'écrire… » */
+.m--a.is-typing .m__b p, .m--a.is-typing .m__cat { display: none; }
+.m--a.is-typing .m__b { display: flex; gap: 6px; align-items: center; padding: 20px 22px; }
+.m--a.is-typing .m__b::before { content: ''; width: 8px; height: 8px; margin-right: 28px; border-radius: 50%; background: var(--ink); color: var(--ink); box-shadow: 14px 0 currentColor, 28px 0 currentColor; animation: fcdot 1s ease-in-out infinite; }
+@keyframes fcdot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+
+/* « Autres questions » : les prochaines, cliquables */
+.fc__dock { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; gap: 10px; padding: 14px clamp(18px, 6vw, 120px) 20px; opacity: calc(var(--p0, 0) * 2 - .4); }
+.fc__pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.fc__pills button { padding: 7px 16px; border-radius: 99px; box-shadow: inset 0 0 0 1.2px var(--paper); color: var(--paper); font-size: 14px; line-height: 1.2; text-align: left; transition: transform .45s var(--pop), background-color .25s, color .25s; animation: fcp .5s var(--pop) backwards; }
+.fc__pills button:hover { background: var(--paper); color: var(--orange); transform: translateY(-2px) rotate(-1.5deg) scale(1.04); }
+@keyframes fcp { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* fin : on n'a pas trouvé */
+.fxend { padding: var(--frame); }
+.fxend__box { position: relative; display: grid; justify-items: center; gap: 20px; text-align: center; padding: clamp(60px, 11vh, 120px) 24px; border-radius: 6px; background: var(--paper-2); overflow: hidden; }
+.fxend__box h2 { font-size: clamp(44px, 6vw, 100px); line-height: .95; }
+.fxend__box h2 em { font-style: italic; }
+.fxend__box p { max-width: 34ch; font-size: 18px; }
+.fxend__perso { position: absolute; right: clamp(16px, 7vw, 120px); bottom: 0; width: clamp(90px, 11vw, 170px); }
+
+@media (max-width: 860px) {
+  .fc__view { padding-inline: 14px; bottom: 120px; }
+  .m--q { max-width: 90%; } .m--a { max-width: 100%; }
+  .m__av { width: 42px; height: 42px; }
+  .m__b { padding: 14px 18px 16px; }
+  .fxend__perso { position: relative; right: auto; margin-top: 8px; }
+}
+/* sans animation : toute la conversation d'un coup, à lire normalement */
+@media (prefers-reduced-motion: reduce) {
+  .fc { height: auto; }
+  .fc__stick { position: static; height: auto; overflow: visible; }
+  .fc__intro { position: static; opacity: 1; transform: none; padding: 80px 20px 40px; }
+  .fc__bar, .fc__dock { display: none; }
+  .fc__view { position: static; padding: 20px clamp(18px, 6vw, 120px) 80px; -webkit-mask: none; mask: none; }
+  .m { display: flex; animation: none !important; }
+}
+
+/* bulles de fond : visibles dans le hero, ailleurs après quelques secondes sans défiler */
+.fizz { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 44; pointer-events: none; mix-blend-mode: difference; }
