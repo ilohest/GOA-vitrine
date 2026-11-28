@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <script>if(/[?&]hero=a/.test(location.search))document.documentElement.classList.add("hero-a")</script>
-<link rel="stylesheet" href="style.css?v=20261207KJIHGFEDCBA">
+<link rel="stylesheet" href="style.css?v=20261207dZYXWVUTSRQPONMLKJIHGFEDCBA">
 </head>
 <body class="home">
 
@@ -81,21 +81,20 @@
 
 <!-- ============ NOTRE MISSION : une phrase, une équipe ============ -->
 <section class="mission" id="mission">
-  <div class="mission__txt">
-    <span class="tag" data-pop data-en="Our mission">Notre mission</span>
-    <h2 class="serif" data-pop style="--d:.08s" data-en="A living, organic drink, from here, <em>to drink better together.</em>">Une boisson vivante, bio et d’ici, <em>pour mieux boire, ensemble.</em></h2>
-    <p data-pop style="--d:.16s" data-en="We are a small team based in Saint-Geniès, in the Périgord. We brew by hand a healthy, tasty kombucha with no additives, made with organic ingredients at a fair price. A local drink, with a global spirit.">Nous sommes une petite équipe installée à Saint-Geniès, en Périgord. Nous brassons à la main un kombucha sain, savoureux et sans additifs, avec des ingrédients bio, à un prix juste. Une boisson locale, avec un esprit global.</p>
-    <a class="btn btn--line" data-pop style="--d:.24s" href="histoire.html"><span data-en="Our story">Notre histoire</span> <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
+  <span class="tag mission__tag" data-pop data-en="Our mission">Notre mission</span>
+  <h2 class="serif mission__lead" data-pop style="--d:.08s" data-en="A living, organic drink, from here, <em>to drink better together.</em>">Une boisson vivante, bio et d’ici, <em>pour mieux boire, ensemble.</em></h2>
+  <div class="mission__cols">
+    <div class="mission__col" data-pop style="--d:.14s">
+      <p data-en="We are a small team based in Saint-Geniès, in the Périgord Noir. At GOA, we brew a living kombucha by hand: tea, patiently fermented and never pasteurised, so it keeps all its freshness, its tang and its bubbles. Each batch is brewed, tasted and bottled right here, a few steps from where it is made.">Nous sommes une petite équipe installée à Saint-Geniès, en Périgord Noir. Chez GOA, on brasse à la main un kombucha vivant : du thé fermenté avec patience, jamais pasteurisé, pour garder toute sa fraîcheur, son peps et ses bulles. Chaque brassin est préparé, goûté et mis en bouteille ici même, à deux pas de là où il est fait.</p>
+    </div>
+    <div class="mission__col" data-pop style="--d:.2s">
+      <p data-en="No additives, only organic ingredients chosen with care, and a fair price so that everyone can enjoy it. We believe a good drink should do good, to the people who make it, to those who share it and to the land around us. A local drink, with a global spirit, made to be shared around a table.">Pas d’additifs, seulement des ingrédients bio choisis avec soin, et un prix juste pour que chacun puisse en profiter. Pour nous, une bonne boisson doit faire du bien : à celles et ceux qui la fabriquent, à ceux qui la partagent, et au territoire qui l’entoure. Une boisson locale, avec un esprit global, faite pour être partagée autour d’une table.</p>
+    </div>
   </div>
   <figure class="mission__fig" data-pop style="--d:.12s">
     <img src="img/photos/dsc04347-grand.webp" alt="L’équipe GOA dans la brasserie, à Saint-Geniès" loading="lazy">
-    <figcaption class="tag tag--soft" data-en="The team, in the brewery">L’équipe, dans la brasserie</figcaption>
   </figure>
-</section>
-
-<!-- ============ AFFICHE : un petit dialogue ============ -->
-<section class="poster" data-pop style="margin-top:var(--void)">
-  <div class="poster__scene">
+  <div class="poster__scene" data-pop style="--d:.2s">
     <div class="stopmo poster__perso" data-frames="dancer,dancer-2" data-fps="1.5"></div>
     <div class="poster__bubble" role="status" aria-live="polite">
       <p class="poster__text"><span class="typed"></span><span class="rest"></span></p>
@@ -103,7 +102,10 @@
     </div>
   </div>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="rough" x="-6%" y="-10%" width="112%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="8"/></filter></svg>
+  <a class="btn btn--line mission__btn" data-pop style="--d:.24s" href="histoire.html"><span data-en="Our story">Notre histoire</span> <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
 </section>
+
+
 
 </main>
 
@@ -134,6 +136,6 @@
 </footer>
 
 
-<script src="app.js?v=20261207KJIHGFEDCBA"></script>
+<script src="app.js?v=20261207dZYXWVUTSRQPONMLKJIHGFEDCBA"></script>
 </body>
 </html>
