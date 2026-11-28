@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=20261128i">
+<link rel="stylesheet" href="style.css?v=20261128p">
 </head>
 <body>
 
@@ -27,18 +27,18 @@
 <main id="top" class="pdv-page">
 <section class="pdv">
   <div class="pdv__side">
-    <h1 class="serif pdv__title">Où nous <em>trouver</em></h1>
-    <form class="pdv__search" role="search" onsubmit="return false">
+    <h1 data-pop class="serif pdv__title">Où nous <em>trouver</em></h1>
+    <form data-pop style="--d:.08s" class="pdv__search" role="search" onsubmit="return false">
       <input type="search" inputmode="search" autocomplete="postal-code" placeholder="Code postal ou ville — ex. 24200, Sarlat…" aria-label="Rechercher un point de vente par code postal ou ville">
       <button type="button" class="btn btn--sm pdv__near">Autour de moi</button>
     </form>
-    <div class="pdv__chips" role="group" aria-label="Type de point de vente">
+    <div data-pop style="--d:.14s" class="pdv__chips" role="group" aria-label="Type de point de vente">
       <button class="is-on" data-f="all">Tous</button><button data-f="bio">Épiceries</button><button data-f="resto">Restaurants</button><button data-f="bar">Bars</button>
     </div>
     <p class="tag tag--soft pdv__count" aria-live="polite"></p>
-    <ul class="stores"></ul>
+    <ul data-pop="fade" style="--d:.25s" class="stores"></ul>
   </div>
-  <div class="pdv__map"><div id="map"></div></div>
+  <div data-pop style="--d:.2s" class="pdv__map"><div id="map"></div></div>
 </section>
 </main>
 
@@ -86,6 +86,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="app.js?v=20261128i"></script>
+<script src="app.js?v=20261128p"></script>
 </body>
 </html>

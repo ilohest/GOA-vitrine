@@ -472,6 +472,11 @@ main { padding-top: var(--hdr); }
 ::view-transition-new(root) { animation: fade .34s var(--ease) both; }
 @keyframes fade-out { to { opacity: 0; } }
 
+/* départ : le contenu de la page se retire comme les cartes du journal (il rétrécit et s'efface), avant d'ouvrir la suivante */
+main, .ft { transition: opacity .3s var(--ease), transform .3s var(--ease); }
+html.is-leaving main { opacity: 0; transform: scale(.97) translateY(-14px); }
+html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .js [data-pop] { opacity: 1; }
@@ -495,7 +500,7 @@ main { padding-top: var(--hdr); }
 .fab__dot { position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--terra); }
 .fab__dot::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--line); opacity: .35; animation: dotPulse 1.8s var(--ease) infinite; }
 @keyframes dotPulse { 0% { transform: scale(.4); opacity: .6; } 100% { transform: scale(1.6); opacity: 0; } }
-.fab__title { margin: 0; font-size: clamp(60px, 8.5vw, 150px); line-height: 1; font-weight: 400; }
+.fab__title { position: absolute; inset: 0; margin: 0; font-size: clamp(60px, 8.5vw, 150px); line-height: 1; font-weight: 400; }
 .fab__a, .fab__b { position: absolute; display: block; white-space: nowrap; font-family: var(--f-display); font-weight: 400; letter-spacing: -.02em; }
 .fab__a { left: 0; top: 7%; }
 .fab__b { right: 0; bottom: 9%; font-style: italic; padding-right: .12em; }

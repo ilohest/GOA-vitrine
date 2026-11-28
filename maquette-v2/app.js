@@ -55,7 +55,7 @@ qa('[data-pop]').forEach(el => {
 });
 requestAnimationFrame(() => qa('[data-pop]').forEach(el => {
   const r = el.getBoundingClientRect();
-  if (r.top < innerHeight * .95 && r.bottom > 0) { el.classList.add('in'); io.unobserve(el); }
+  if (r.top < innerHeight && r.bottom > 0) { el.classList.add('in'); io.unobserve(el); }
 }));
 
 /* ---------------- En-tête ---------------- */
@@ -752,4 +752,23 @@ if (document.querySelector('.nf')) {
     m.vx *= .8; m.vy *= .8;
     requestAnimationFrame(tick);
   })();
+})();
+
+
+/* Transition de départ : un court temps pour laisser le contenu se retirer avant de changer de page.
+   Rien pour les liens externes, les ancres, les clics modifiés ni « réduire les animations ». */
+(function pageLeave() {
+  if (reduced) return;
+  addEventListener('pageshow', e => { if (e.persisted) document.documentElement.classList.remove('is-leaving'); });
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !/\.html$|\/$/.test(u.pathname)) return;
+    if (u.pathname === location.pathname && u.search === location.search) return;
+    e.preventDefault();
+    document.documentElement.classList.add('is-leaving');
+    setTimeout(() => { location.href = a.href; }, 300);
+  });
 })();
