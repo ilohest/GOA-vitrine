@@ -1822,3 +1822,6 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
   .home .stage__mid { --ih: 120cqh; --mh: 50cqh; }
   .home .stage__topr { width: min(400px, 56%); }
 }
+
+/* défilement des saveurs au pouce : c'est le script qui cale chaque saveur, plus d'accroche automatique concurrente */
+@media (max-width: 700px) { html:has(body.home) { scroll-snap-type: none; } .home .stage { touch-action: pan-y; overscroll-behavior: contain; } }

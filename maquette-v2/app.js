@@ -19,7 +19,7 @@ const P = [
     desc: 'L’orange sanguine, vive et juteuse, twistée par la cardamome. Un agrume qui a du caractère.', ingr: GENERIC + ' + jus d’orange sanguine* + cardamome* (texte à confirmer)' },
   { id: 'pomme-sureau', a: 'Pomme', b: 'Fleur de sureau', c: '#83b93a', bottle: 'ps', the: 'Vert', notes: 'Floral, frais',
     desc: 'La pomme croquante et la délicatesse de la fleur de sureau. Frais comme un verger au printemps.', ingr: GENERIC + ' + jus de pomme* + fleur de sureau* (texte à confirmer)' },
-  { id: 'passion-mojito', a: 'Passion', b: 'Mojito', c: '#23a9c1', bottle: null, isNew: true, the: 'Vert & noir', notes: 'Exotique, mentholé',
+  { id: 'passion-mojito', a: 'Passion', b: 'Mojito', c: '#23a9c1', bottle: 'cg', isNew: true, the: 'Vert & noir', notes: 'Exotique, mentholé',
     desc: 'Nouvelle saveur. Fruit de la passion, menthe fraîche et citron vert : l’été en bouteille, sans alcool ajouté.', ingr: 'Eau filtrée et dynamisée + culture de kombucha* + sucre de canne blond* + thé vert Sencha* + thé noir Darjeeling* + jus de fruits de la passion* + infusion de menthe* + citron vert*.' },
 ];
 const full = p => `${p.a} ${p.b}`;
@@ -237,6 +237,28 @@ if (stage) {
   const onScroll = () => { if (tick || !mq.matches) return; tick = requestAnimationFrame(() => { tick = 0; const { r, h, d } = slideAt(); if (r.bottom < 0 || r.top > innerHeight) return; const k = Math.max(0, Math.min(P.length - 1, Math.round(d / h))); show(k); vdots.forEach((v, j) => v.classList.toggle('on', j === k)); }); };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
   const _show = show;
+  /* un coup de pouce = une saveur : on prend la main sur le geste vertical tant qu'il reste une saveur dans cette direction, puis on glisse jusqu'à la suivante */
+  let ts = null, gliding = false;
+  const glideTo = k => {
+    const { d, h } = slideAt(), from = scrollY, delta = k * h - d, t0 = performance.now(), dur = reduced ? 1 : 380;
+    gliding = true;
+    const tickF = now => { const u = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - u, 3); scrollTo({ top: from + delta * e, behavior: 'instant' }); if (u < 1) requestAnimationFrame(tickF); else gliding = false; };
+    requestAnimationFrame(tickF);
+  };
+  stage.addEventListener('touchstart', e => { if (!mq.matches || gliding || e.touches.length !== 1) { ts = null; return; } ts = { y: e.touches[0].clientY, t: performance.now(), dec: null }; }, { passive: true });
+  stage.addEventListener('touchmove', e => {
+    if (!ts || !mq.matches) return;
+    const dy = e.touches[0].clientY - ts.y;
+    if (ts.dec === null && Math.abs(dy) > 6) { const { d, h } = slideAt(), k = Math.round(d / h); ts.dec = d >= -4 && d <= (P.length - 1) * h + 4 && ((dy < 0 && k < P.length - 1) || (dy > 0 && k > 0)); }
+    if (ts.dec) e.preventDefault();
+  }, { passive: false });
+  stage.addEventListener('touchend', e => {
+    const t = ts; ts = null; if (!t || !t.dec) return;
+    const dy = e.changedTouches[0].clientY - t.y, fast = Math.abs(dy) / Math.max(1, performance.now() - t.t) > .25;
+    const { d, h } = slideAt(), cur0 = Math.round(d / h);
+    const k = Math.abs(dy) < 28 && !fast ? cur0 : Math.max(0, Math.min(P.length - 1, cur0 + (dy < 0 ? 1 : -1)));
+    glideTo(k);
+  }, { passive: true });
   window.__stageShow = i => {
     if (mq.matches) { const { r, h, hdrH } = slideAt(); scrollTo({ top: scrollY + r.top - hdrH + i * h, behavior: reduced ? 'auto' : 'smooth' }); show(i); return; }
     show(i); stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
