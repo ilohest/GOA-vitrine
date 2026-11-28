@@ -71,7 +71,7 @@ if (document.body.classList.contains('home')) {
 }
 addEventListener('scroll', solid, { passive: true }); solid();
 /* le bouton Espace pro, dans le menu mobile (le bouton du bandeau est masqué sous 1000 px) */
-if (nav && !q('.nav__pro')) nav.insertAdjacentHTML('beforeend', '<a class="btn nav__pro" href="#" data-pro><span>Espace pro</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>');
+if (nav && !q('.nav__pro')) nav.insertAdjacentHTML('beforeend', '<a class="btn nav__pro" href="https://commandes.goa-kombucha.fr/" target="_blank" rel="noopener"><span>Espace pro</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path transform="rotate(-45 7 7)" d="M2 7h10M8 3l4 4-4 4"/></svg></a>');
 const setMenu = open => { nav.classList.toggle('is-open', open); burger.setAttribute('aria-expanded', open); if (open) hdr.classList.add('is-solid'); else solid(); };
 burger.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
 nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
@@ -247,6 +247,7 @@ qa('[data-cards]').forEach(box => {
     const f = +(new URLSearchParams(location.search).get('f') || 0);
     box.innerHTML = [1, 2, 3, 4].map(k => { const i = (f + k) % P.length; return cardHTML(P[i], i); }).join('');
   } else box.innerHTML = P.map((p, i) => cardHTML(p, i)).join('');
+  if (box.dataset.cards === 'grid' && box.children[3]) box.children[3].insertAdjacentHTML('afterbegin', '<img class="gc__perso" src="img/persos/presenter.webp" alt="">');   /* le perso à genoux présente la carte de droite de la première ligne */
   qa('.gc__b', box).forEach(img => { const src = img.getAttribute('src'); silhouette(src).then(m => { img.style.webkitMaskImage = img.style.maskImage = `url(${m})`; img.classList.add('is-cut'); }, () => img.classList.add('is-cut')); });
   qa('.gc', box).forEach((c, i) => { c.setAttribute('data-pop', ''); c.style.setProperty('--d', Math.min(i, 6) * .06 + 's'); io.observe(c); });
 });
@@ -296,6 +297,7 @@ if (pdp) {
         <a class="btn" href="points-de-vente.html"><span data-en="Find a point of sale">Trouver un point de vente</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
       </div>
       <p class="pdp__note tag">Pas de vente en ligne : GOA se trouve chez nos revendeurs.</p>
+      <a class="pdp__faq link" href="faq.html">Une question ? Consultez la FAQ<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
       <div class="pdp__acc">
         <details class="is-open" open><summary>Ingrédients${todo ? ' <i class="pdp__todo">à confirmer</i>' : ''}</summary><div class="pdp__body"><p>${ingr}</p></div></details>
         <details><summary>Valeurs nutritionnelles <small>pour 100 ml</small></summary><div class="pdp__body">
@@ -332,15 +334,6 @@ if (pdp) {
   });
 }
 
-/* ---------------- Espace pro ---------------- */
-const pro = q('.pro');
-if (pro) {
-  document.addEventListener('click', e => {
-    if (e.target.closest('[data-pro]')) { e.preventDefault(); setMenu(false); dialog(pro, true); }
-    if (e.target.closest('.pro .drawer__scrim, .pro__close')) dialog(pro, false);
-  });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && pro.classList.contains('is-open')) dialog(pro, false); });
-}
 
 
 /* =========================================================
@@ -1045,13 +1038,22 @@ if (document.querySelector('.nf')) {
   const placeMark = () => { const h = hx.getBoundingClientRect(), c = card.getBoundingClientRect(), hy = parseFloat(card.style.getPropertyValue('--hole-y')) || 0; hx.style.setProperty('--hole-h', card.style.getPropertyValue('--hole-h')); hx.style.setProperty('--mark-y', (c.top - h.top + hy * (c.height / card.offsetHeight)) + 'px'); };
   const fitAll = () => { fit(); placeMark(); { const gap = Math.max(0, (hx.offsetHeight - card.offsetHeight) / 2), cw = card.offsetWidth, W = hx.offsetWidth, btns = q('.hx__btns', hx), dots = q('.hx__dots', hx);
       /* alignés sur le bas de la carte seulement s'il reste la place à côté d'elle ; sinon retour à la marge du cadre */
-      hx.style.setProperty('--btn-gap', (W - btns.offsetLeft - btns.offsetWidth >= 0 && btns.offsetLeft > (W + cw) / 2 + 24 ? gap : 30) + 'px');
+      hx.style.setProperty('--lead-top', gap + 'px'); hx.classList.remove('hx--stack'); const rowOk = W - btns.offsetLeft - btns.offsetWidth >= 0 && btns.offsetLeft > (W + cw) / 2 + 24;
+      if (!rowOk && innerWidth > 860) hx.classList.add('hx--stack');
+      hx.style.setProperty('--btn-gap', (rowOk || hx.classList.contains('hx--stack') ? gap : (gap >= btns.offsetHeight + 36 ? (gap - btns.offsetHeight) / 2 : 30)) + 'px');
       hx.style.setProperty('--dots-gap', (dots.offsetLeft + dots.offsetWidth < (W - cw) / 2 - 24 ? gap : 30) + 'px'); } hx.style.setProperty('--card-w', card.offsetWidth + 'px'); };
   fitAll(); addEventListener('resize', fitAll); addEventListener('load', fitAll); setTimeout(fitAll, 1600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll); if (window.ResizeObserver) new ResizeObserver(fitAll).observe(card);
   if (!reduced && slides.length > 1) {
     if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .2 }).observe(hx);
-    setInterval(() => { if (visible && !document.hidden) apply(k = (k + 1) % slides.length); }, 5200);
+    let tm; const arm = () => { clearInterval(tm); tm = setInterval(() => { if (visible && !document.hidden) apply(k = (k + 1) % slides.length); }, 5200); };
+    arm(); window.__hxArm = arm;
   }
+  dots.forEach((d, j) => {
+    d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', 'Image ' + (j + 1));
+    const pick = () => { apply(k = j); if (window.__hxArm) window.__hxArm(); };
+    d.addEventListener('click', pick);
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
   if (reduced || !matchMedia('(hover: hover)').matches) return;
   let tx = 0, ty = 0, mx = 0, my = 0, run = 0;
   const loop = () => { mx += (tx - mx) * .08; my += (ty - my) * .08; hx.style.setProperty('--mx', mx.toFixed(3)); hx.style.setProperty('--my', my.toFixed(3)); run = Math.abs(tx - mx) + Math.abs(ty - my) > .002 ? requestAnimationFrame(loop) : 0; };

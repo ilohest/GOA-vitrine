@@ -1007,8 +1007,8 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
    (visiteur à droite, GOA répond à gauche)
    ========================================================= */
 .faq-page { padding-top: 0; }
-.fc { position: relative; height: calc(100svh + 70svh + var(--n, 16) * 30svh); margin: var(--hdr) var(--frame) 0; }
-.fc__stick { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr) - var(--frame)); border-radius: var(--r); overflow: hidden; background: var(--orange); color: var(--paper); --dark: #251b15; }
+.fc { position: relative; height: calc(100svh + 70svh + var(--n, 16) * 30svh); margin: calc(var(--hdr) + var(--frame)) var(--frame) 0; }
+.fc__stick { position: sticky; top: calc(var(--hdr) + var(--frame)); height: calc(100svh - var(--hdr) - var(--frame) * 2); border-radius: var(--r); overflow: hidden; background: var(--orange); color: var(--paper); --dark: #251b15; }
 
 /* intro : le gros titre, qui s'efface quand la conversation démarre */
 .fc__intro { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 28px; text-align: center; padding: 0 20px; pointer-events: none;
@@ -1593,3 +1593,101 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
 
 .pdp__body { overflow: hidden; }
 .pdp__acc summary::after { transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+
+.pdp__faq { display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-size: 15px; }
+.pdp__faq svg { width: 14px; height: 14px; transition: transform .4s var(--pop); } .pdp__faq:hover svg { transform: translateX(4px); }
+
+/* page Points de vente : le petit personnage se repose en bas de la carte */
+.pdv__rest { position: absolute; left: clamp(18px, 3%, 40px); bottom: 0; translate: 0 8.5%; z-index: 3; width: clamp(110px, 11vw, 170px); height: auto; pointer-events: none; }
+@media (max-width: 900px) { .pdv__rest { width: 110px; } }
+/* la carte laisse dépasser le personnage (son coude sort du cadre) ; la carte elle-même reste découpée aux coins arrondis */
+.pdv__map { overflow: visible; }
+.pdv__map #map { border-radius: var(--r); overflow: hidden; }
+
+/* page Gamme : le petit personnage à genoux sur le bord haut de la carte de droite, il la présente */
+.gc { position: relative; }
+.gc__perso { position: absolute; right: 8%; bottom: calc(100% - 7px); width: clamp(96px, 9vw, 150px); height: auto; pointer-events: none; z-index: 2; }
+@media (max-width: 1000px) { .gc__perso { width: 84px; } }
+
+/* héros : le petit personnage est assis en tailleur sur le bouton « Où nous trouver » */
+.hx__sit { position: relative; display: inline-flex; }
+.hx__sitter { position: absolute; right: 12%; bottom: calc(100% - 7px); width: clamp(72px, 6.8vw, 108px); height: auto; filter: invert(1) brightness(1.1); pointer-events: none; z-index: 1; }
+
+/* assis pour de bon : les fesses sur le bord du bouton, les jambes croisées devant lui. Le bouton passe en orange pour que les jambes blanches s'y lisent */
+.hx__sitter { bottom: 100%; translate: 0 17%; z-index: 2; }
+.hx__sit .btn { background: var(--orange); color: var(--paper); }
+.hx__bg--flip { transform: scaleX(-1); }
+.hx__dots i { position: relative; cursor: pointer; }
+.hx__dots i::after { content: ""; position: absolute; inset: -9px -4px; }
+.hx__dots i:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (min-width: 861px) {
+  .hx__aside { left: clamp(28px, 3vw, 56px); right: auto; top: var(--lead-top, 18%); translate: none; width: calc((100% - var(--card-w, 450px)) / 2 - clamp(28px, 3vw, 56px) - clamp(20px, 2vw, 36px)); max-width: 24ch; font-size: clamp(18px, 1.6vw, 28px); line-height: 1.18; }
+}
+@media (min-width: 861px) {
+  .hx__aside::before { inset: -46px -60px -46px -56px; background: radial-gradient(ellipse 62% 66% at 46% 50%, rgba(10,6,4,.58), rgba(10,6,4,.34) 55%, transparent 100%); filter: blur(14px); }
+  .hx__aside { text-shadow: 0 1px 14px rgba(0,0,0,.4); }
+}
+@media (min-width: 861px) { .hx--stack .hx__btns { flex-direction: column; align-items: stretch; gap: 12px; } .hx--stack .hx__btns .btn { justify-content: space-between; } .hx--stack .hx__sit { display: flex; flex-direction: column; } }
+@media (max-width: 860px) {
+  html:not(.hero-a) .hx .hx__btns { position: relative; left: auto; right: auto; bottom: auto; translate: none; width: auto; margin: 88px 14px 0; flex-wrap: nowrap; justify-content: center; gap: 10px; }
+  .hx .hx__btns .btn { padding: 14px 16px; font-size: 14px; white-space: nowrap; gap: 8px; }
+  .hx { padding: 22px 0 62px; }
+  .hx__sitter { width: clamp(64px, 20vw, 84px); right: 10%; }
+  .hx__aside { margin: 0 auto 22px; padding-top: 4px; }
+}
+@media (max-width: 860px) {
+  .hx__aside { color: #fff; text-shadow: 0 1px 12px rgba(0,0,0,.55), 0 0 2px rgba(0,0,0,.25); }
+  .hx__aside::before { content: ''; inset: -16px -22px -10px; background: radial-gradient(ellipse at 50% 50%, rgba(10,6,4,.5), rgba(10,6,4,.25) 60%, transparent 100%); filter: blur(10px); }
+}
+@media (min-width: 861px) { .hx--stack .hx__sit { order: -1; } }
+@media (max-width: 860px) { .hx .hx__dots { display: none; } .hx { padding-bottom: 26px; } }
+@media (min-width: 861px) { .hx__aside { font-size: clamp(22px, 1.95vw, 34px); line-height: 1.14; max-width: 22ch; } }
+/* tablette : la carte à gauche, le texte et les boutons à droite */
+@media (min-width: 601px) and (max-width: 860px) {
+  .hx { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(22px, 4vw, 40px); padding: 26px clamp(22px, 4vw, 40px) 30px; align-items: start; }
+  .hx .hx__card { grid-column: 1; grid-row: 1 / 5; width: 100%; max-width: none; margin: 0; }
+  .hx .hx__aside { grid-column: 2; grid-row: 2; width: auto; margin: 0 0 24px; align-self: end; font-size: clamp(22px, 3.4vw, 30px); line-height: 1.16; text-align: left; }
+  html:not(.hero-a) .hx .hx__btns { grid-column: 2; grid-row: 3; margin: 76px 0 0; flex-direction: column; align-items: stretch; justify-content: flex-start; align-self: start; gap: 12px; }
+  .hx .hx__btns .btn { justify-content: space-between; padding: 16px 20px; font-size: 15px; }
+  .hx .hx__sit { display: flex; }
+  .hx .hx__sit .hx__sitter { right: 12%; }
+  .hx .hx__btns .hx__sit { order: -1; }
+}
+@media (min-width: 601px) and (max-width: 860px) {
+  .hx { --tp: clamp(22px, 4vw, 40px); }
+  .hx .hx__mark { left: calc(var(--tp) + (100% - 3 * var(--tp)) * 0.2561); }
+  .hx .hx__card { min-height: min(560px, 118vw * .5); aspect-ratio: 4 / 5; height: auto; }
+}
+/* téléphone : le héros tient dans la hauteur de l'écran (texte, carte qui s'adapte, boutons) */
+@media (max-width: 600px) {
+  .hx { display: flex; flex-direction: column; justify-content: center; height: calc(100svh - var(--hdr) - 10px); min-height: 520px; padding: 14px 0 16px; box-sizing: border-box; }
+  .hx .hx__aside { flex: none; width: 88%; max-width: 440px; margin: 0 auto 12px; font-size: clamp(17px, 5.4vw, 22px); line-height: 1.15; }
+  .hx .hx__card { flex: 1 1 0; min-height: 0; max-height: 560px; aspect-ratio: auto; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .hx .hx__mid { min-height: 0; }
+  html:not(.hero-a) .hx .hx__btns { flex: none; margin: 72px 14px 0; }
+}
+@media (max-width: 600px) {
+  html:not(.hero-a) .hx .hx__btns { margin-left: 12px; margin-right: 12px; gap: 8px; }
+  .hx .hx__btns .btn { padding: 13px 14px; font-size: 13.5px; gap: 6px; min-width: 0; }
+}
+@media (max-width: 370px) { .hx .hx__btns .btn { padding: 12px 11px; font-size: 12.5px; } .hx .hx__btns .btn svg { width: 12px; } }
+/* petit écran large : la carte laisse la place aux boutons empilés à droite (et au texte à gauche) */
+@media (min-width: 861px) { html:not(.hero-a) .hx__card { height: min(80%, 780px, calc((100vw - 28px - 530px) / .74)); } }
+/* tablette : les deux boutons à la même largeur */
+@media (min-width: 601px) and (max-width: 860px) { .hx .hx__sit .btn { flex: 1; } }
+/* téléphone : carte, puis phrase, puis boutons (le personnage assis est retiré pour gagner de la place) */
+@media (max-width: 600px) {
+  .hx .hx__card { order: 1; }
+  .hx .hx__aside { order: 2; margin: 14px auto 0; text-align: center; font-size: clamp(16px, 4.8vw, 20px); }
+  html:not(.hero-a) .hx .hx__btns { order: 3; margin: 16px 12px 0; }
+  .hx .hx__sitter { display: none; }
+}
+/* tablette : le héros occupe toute la hauteur de l'écran, la carte la remplit */
+@media (min-width: 601px) and (max-width: 860px) {
+  .hx { height: calc(100svh - var(--hdr) - 10px); min-height: 480px; box-sizing: border-box; align-items: stretch; padding-top: 26px; padding-bottom: 26px; }
+  .hx .hx__card { aspect-ratio: auto; min-height: 0; height: auto; align-self: stretch; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .hx .hx__mid { min-height: 0; }
+  .hx .hx__aside, html:not(.hero-a) .hx .hx__btns { align-self: auto; }
+}
+/* ordinateur : le héros ne dépasse jamais la hauteur de la fenêtre (plancher bas : 520 px) */
+@media (min-width: 861px) { .hero { min-height: 520px; } }
