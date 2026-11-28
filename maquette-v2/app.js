@@ -4,6 +4,23 @@ const q = (s, c = document) => c.querySelector(s);
 const qa = (s, c = document) => [...c.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* typographie française : jamais de ponctuation seule en début de ligne (? ! : ; »), ni de « isolé, ni de chiffre séparé de son unité */
+(() => {
+  const FIX = t => t.replace(/ +(?=[?!:;»])/g, '\u00A0').replace(/«\s+/g, '«\u00A0').replace(/(\d) (?=(?:g|cl|ml|kcal|L|°C|%)(?![\p{L}]))/gu, '$1\u00A0');
+  const skip = n => { const p = n.parentElement; return !p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT|CODE)$/.test(p.tagName) || p.closest('svg'); };
+  const run = root => {
+    if (root.nodeType === 3) { if (!skip(root)) { const v = FIX(root.nodeValue); if (v !== root.nodeValue) root.nodeValue = v; } return; }
+    if (root.nodeType !== 1) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (!skip(n)) { const v = FIX(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  };
+  const start = () => {
+    run(document.body);
+    new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') run(m.target); else m.addedNodes.forEach(run); })).observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.body) start(); else addEventListener('DOMContentLoaded', start);
+})();
+
 /* ---------------- Les sept saveurs ---------------- */
 const GENERIC = 'Eau filtrée et dynamisée + culture de kombucha* + sucre de canne blond* + thé vert Sencha*';
 const P = [
@@ -285,7 +302,7 @@ qa('[data-cards]').forEach(box => {
     const f = +(new URLSearchParams(location.search).get('f') || 0);
     box.innerHTML = [1, 2, 3, 4].map(k => { const i = (f + k) % P.length; return cardHTML(P[i], i); }).join('');
   } else box.innerHTML = P.map((p, i) => cardHTML(p, i)).join('');
-  if (box.dataset.cards === 'grid' && box.children[3]) box.children[3].insertAdjacentHTML('afterbegin', '<img class="gc__perso" src="img/persos/presenter.webp" alt="">');   /* le perso à genoux présente la carte de droite de la première ligne */
+  if (box.dataset.cards === 'grid' && box.children[1]) box.children[1].insertAdjacentHTML('afterbegin', '<img class="gc__perso" src="img/persos/presenter.webp" alt="">');   /* le perso à genoux présente le deuxième produit de la gamme */
   qa('.gc__b', box).forEach(img => { const src = img.getAttribute('src'); silhouette(src).then(m => { img.style.webkitMaskImage = img.style.maskImage = `url(${m})`; img.classList.add('is-cut'); }, () => img.classList.add('is-cut')); });
   qa('.gc', box).forEach((c, i) => { c.setAttribute('data-pop', ''); c.style.setProperty('--d', Math.min(i, 6) * .06 + 's'); io.observe(c); });
 });
@@ -337,7 +354,7 @@ if (pdp) {
       <p class="pdp__note tag">Pas de vente en ligne : GOA se trouve chez nos revendeurs.</p>
       <a class="pdp__faq link" href="faq.html">Une question ? Consultez la FAQ<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
       <div class="pdp__acc">
-        <details class="is-open" open><summary>Ingrédients${todo ? ' <i class="pdp__todo">à confirmer</i>' : ''}</summary><div class="pdp__body"><p>${ingr}</p></div></details>
+        <details class="is-open" open><summary>Ingrédients</summary><div class="pdp__body"><p>${ingr}</p></div></details>
         <details><summary>Valeurs nutritionnelles <small>pour 100 ml</small></summary><div class="pdp__body">
           <table class="pdp__tbl"><tr><th>Énergie</th><td>20 kcal</td></tr><tr><th>Sucres</th><td>4,3 g</td></tr><tr><th>Thé</th><td>${p.the}</td></tr></table></div></details>
         <details><summary>Conservation</summary><div class="pdp__body"><p>À conserver au frais, à l’abri de la lumière. Boisson vivante et non pasteurisée : ouvrir doucement, elle est pétillante.</p></div></details>
@@ -386,8 +403,21 @@ if (fab) {
   const inner = q('.fab__in', fab), ink = q('.fab__ink', fab), dot = q('.fab__dot', fab), guy = q('.fab__guy', fab), steps = qa('.fab__steps li', fab);
   const A = q('.fab__a', fab), B = q('.fab__b', fab);
   const WOB = [0, -7, 6, -7, 6, -7, 6, -5, 0];
+  const track = q('.fab__track', fab);
   const draw = () => {
-    const p = reduced ? 1 : progress(fab), W = inner.offsetWidth, x = p * W;
+    const p = reduced ? 1 : progress(fab);
+    if (innerWidth <= 900) {   /* portrait : le voyage descend le long d'un trait vertical, de « De la feuille » à « à la bouteille » */
+      const Ht = track.offsetHeight, y = p * Ht;
+      ink.style.transform = `scaleY(${p})`;
+      dot.style.transform = `translateY(${y}px)`;
+      const t = p * (WOB.length - 1), i = Math.min(WOB.length - 2, Math.floor(t)), r = WOB[i] + (WOB[i + 1] - WOB[i]) * (t - i);
+      guy.style.transform = `translateY(${Math.max(0, Math.min(y - guy.offsetHeight * .55, Ht - guy.offsetHeight))}px) rotate(${r}deg)`;
+      A.style.transform = ''; B.style.transform = '';
+      const sp = q('.fab__steps', fab);
+      steps.forEach(li => li.classList.toggle('is-done', li.offsetTop + li.offsetHeight / 2 <= y + 6));
+      return;
+    }
+    const W = inner.offsetWidth, x = p * W;
     ink.style.transform = `scaleX(${p})`;
     dot.style.transform = `translateX(${x}px)`;
     const t = p * (WOB.length - 1), i = Math.min(WOB.length - 2, Math.floor(t)), r = WOB[i] + (WOB[i + 1] - WOB[i]) * (t - i);
@@ -407,13 +437,20 @@ if (wheel) {
   canvas.innerHTML = '<svg><circle/></svg>' + data.map(d => `<span class="wheel__num">${d.n}</span><i class="wheel__dot"></i>`).join('');
   const nums = qa('.wheel__num', canvas), dots = qa('.wheel__dot', canvas), circle = q('circle', canvas), act = q('.wheel__active', wheel);
   const big = q('.wheel__big', wheel), h3 = q('.wheel__txt h3', wheel), pp = q('.wheel__txt p', wheel), img = q('.wheel__img', wheel);
-  const STEP = 24 * Math.PI / 180, mq = matchMedia('(min-width: 901px)');
+  const STEP = 24 * Math.PI / 180, mq = { matches: true };   /* la roue existe aussi sur téléphone : un cadran qui monte du bas de l'écran */
   let G = {}, cur = 0, target = 0, shown = -1, raf = 0;
   const layout = () => {
-    const W = innerWidth, H = innerHeight, R = H * .62;
-    G = { R, cx: W * .27 - R, cy: H / 2 };
-    circle.setAttribute('cx', G.cx); circle.setAttribute('cy', G.cy); circle.setAttribute('r', R);
-    act.style.left = (G.cx + R + 44) + 'px';
+    const W = innerWidth, H = innerHeight;
+    if (W <= 900) {   /* portrait : un grand cadran dont seul l'arc du haut dépasse du bas de l'écran ; le chiffre actif est au sommet, le texte au-dessus */
+      const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 64, R = W * .95, ARC = hdr + Math.round(H * .15);   /* l'arc pend sous l'en-tête (centre du cercle au-dessus de l'écran) : le point actif est juste au-dessus du gros chiffre */
+      G = { R, cx: W * .3, cy: ARC - R, step: (W * .32) / R, up: true };
+      act.style.left = '';
+    } else {
+      const R = H * .62;
+      G = { R, cx: W * .27 - R, cy: H / 2, step: STEP, up: false };
+      act.style.left = (G.cx + R + 44) + 'px';
+    }
+    circle.setAttribute('cx', G.cx); circle.setAttribute('cy', G.cy); circle.setAttribute('r', G.R);
     wheel.style.height = mq.matches ? `${100 + (n - 1) * 70}svh` : '';
   };
   /* le gros chiffre : le petit chiffre de la roue s'envole vers sa place en grossissant, puis les deux chiffres se déroulent
@@ -462,12 +499,13 @@ if (wheel) {
   const render = () => {
     cur += (target - cur) * .12;
     data.forEach((d, i) => {
-      const dd = i - cur, a = dd * STEP, near = Math.min(1, Math.abs(dd) * 1.6);
-      const rn = G.R + 70, xn = G.cx + rn * Math.cos(a), yn = G.cy + rn * Math.sin(a);
-      nums[i].style.transform = `translate(${xn}px, ${yn}px) translate(-50%, -50%) rotate(${a * 180 / Math.PI}deg)`;
+      const dd = i - cur, a = dd * G.step, near = Math.min(1, Math.abs(dd) * 1.6);
+      const rn = G.R + (G.up ? 40 : 70);
+      const xn = G.up ? G.cx + rn * Math.sin(a) : G.cx + rn * Math.cos(a), yn = G.up ? G.cy + rn * Math.cos(a) : G.cy + rn * Math.sin(a);
+      nums[i].style.transform = `translate(${xn}px, ${yn}px) translate(-50%, -50%) rotate(${(G.up ? -a : a) * 180 / Math.PI}deg)`;
       nums[i].style.opacity = (near * .38).toFixed(3);
       nums[i].classList.toggle('is-taken', i === shown);   /* le gros chiffre est celui-là : on ne l'affiche pas deux fois */
-      dots[i].style.transform = `translate(${G.cx + G.R * Math.cos(a)}px, ${G.cy + G.R * Math.sin(a)}px)`;
+      dots[i].style.transform = G.up ? `translate(${G.cx + G.R * Math.sin(a)}px, ${G.cy + G.R * Math.cos(a)}px)` : `translate(${G.cx + G.R * Math.cos(a)}px, ${G.cy + G.R * Math.sin(a)}px)`;
       dots[i].classList.toggle('is-on', Math.abs(dd) < .5);
     });
     const k = Math.max(0, Math.min(n - 1, Math.round(cur)));
@@ -660,7 +698,7 @@ if (storeList) {
     map.fitBounds(all, { padding: 70, maxZoom: 6.2, duration: 0 });
     render();
   }
-  storeList.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) select(+li.dataset.i); });
+  storeList.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) select(+li.dataset.i); });   /* téléphone : la carte reste collée en haut, rien à faire défiler */
   qa('.pdv__chips button').forEach(b => b.addEventListener('click', () => {
     qa('.pdv__chips button').forEach(x => x.classList.toggle('is-on', x === b)); state.f = b.dataset.f; render();
   }));
@@ -846,8 +884,16 @@ if (document.querySelector('.nf')) {
   const stick = q('.fc__stick', sec), thread = q('.fc__thread', sec), steps = qa('.fc__step', sec), N = steps.length;
   sec.style.setProperty('--n', N);
   if (reduced) return;                                   // lecture normale (CSS)
+  /* téléphone : lecture normale, au défilement natif (rien de collé ni de piloté par le script) ; chaque bulle apparaît en douceur en entrant dans l'écran */
+  if (matchMedia('(max-width: 700px)').matches) {
+    sec.classList.add('fc--flow');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px', threshold: .12 });
+    qa('.m', sec).forEach(m => io.observe(m));
+    return;
+  }
   const count = q('.fc__count b', sec), pills = q('.fc__pills', sec);
   const qs = steps.map(s => q('.m--q', s)), as = steps.map(s => q('.m--a', s));
+  const small = matchMedia('(max-width: 700px)');   /* téléphone : mouvements plus doux et moins nombreux */
   const timers = new Set(); const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
   let shown = 0, tick = false;
 
@@ -856,7 +902,7 @@ if (document.querySelector('.nf')) {
     if (!dh) return;
     thread.style.transition = 'none'; thread.style.transform = `translateY(${dh}px)`;
     void thread.offsetHeight;
-    thread.style.transition = 'transform .7s cubic-bezier(.22, 1, .36, 1)'; thread.style.transform = '';
+    thread.style.transition = small.matches ? 'transform 1.1s cubic-bezier(.33, 0, .2, 1)' : 'transform .7s cubic-bezier(.22, 1, .36, 1)'; thread.style.transform = '';
   };
   const grow = (el, fn) => { const h = thread.offsetHeight; fn(); lift(thread.offsetHeight - h); };
 
@@ -864,6 +910,7 @@ if (document.querySelector('.nf')) {
     const Q = qs[i], A = as[i];
     grow(Q, () => Q.classList.add('is-on'));
     if (instant) { A.classList.add('is-on'); return; }
+    if (small.matches) { later(() => { if (shown <= i) return; grow(A, () => A.classList.add('is-on')); }, 520); return; }   /* téléphone : la réponse arrive d'un coup, un seul glissement du fil */
     later(() => { if (shown <= i) return; grow(A, () => A.classList.add('is-on', 'is-typing')); }, 420);
     later(() => { if (shown <= i) return; grow(A, () => A.classList.remove('is-typing')); }, 420 + 950);
   }
@@ -909,6 +956,7 @@ if (document.querySelector('.nf')) {
    ================================================================= */
 (function fizz() {
   if (reduced || document.body.classList.contains('nf-page')) return;   /* la 404 a ses propres bulles */
+  if (q('.fc') && matchMedia('(max-width: 900px)').matches) return;   /* FAQ sur mobile : pas de canvas plein écran en mélange « difference » par-dessus le défilement (saccades) */
   const cv = document.createElement('canvas'); cv.className = 'fizz'; cv.setAttribute('aria-hidden', 'true');
   document.body.appendChild(cv);
   const ctx = cv.getContext('2d');

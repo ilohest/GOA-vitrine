@@ -540,13 +540,13 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
   .fab { height: auto; }
   .fab__stick { position: relative; top: 0; height: auto; min-height: 640px; }
   .fab__title { font-size: clamp(48px, 13vw, 90px); }
-  .wheel { padding: 70px var(--gut); }
-  .wheel__stick { display: none; }
-  .wheel__list { display: grid; gap: 44px; }
-  .wheel__list li { position: relative; padding-top: 46px; border-top: 1px solid var(--wline); }
-  .wheel__list li::before { content: attr(data-n); position: absolute; top: 12px; left: 0; font-family: var(--f-mono); font-size: 22px; }
-  .wheel__list h3 { font-family: var(--f-display); font-weight: 400; font-size: 44px; line-height: 1; } .wheel__list p { color: var(--w2); margin-top: 6px; max-width: 34ch; }
-  .wheel__list img { width: 100px; margin-top: 16px; filter: invert(1); }
+  .wheel__active { left: var(--gut); right: var(--gut); top: 136px; transform: none; display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 6px 14px; }
+  .wheel__big { font-size: clamp(64px, 20vw, 110px); }
+  .wheel__img { grid-column: 2; grid-row: 1; width: clamp(80px, 24vw, 120px); height: auto; max-height: 120px; }
+  .wheel__txt { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  .wheel__txt h3 { font-size: clamp(30px, 9vw, 44px); }
+  .wheel__txt p { font-size: 16px; line-height: 1.45; }
+  .wheel__num { font-size: clamp(30px, 8vw, 44px); }
 }
 
 /* 3 · le classeur : les intercalaires s'ouvrent un à un */
@@ -1825,3 +1825,183 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
 
 /* défilement des saveurs au pouce : c'est le script qui cale chaque saveur, plus d'accroche automatique concurrente */
 @media (max-width: 700px) { html:has(body.home) { scroll-snap-type: none; } .home .stage { touch-action: pan-y; overscroll-behavior: contain; } }
+/* orange GOA sans décalage de 1500 px (que Safari iPhone rogne : le personnage disparaissait) : chaîne de filtres calculée pour #f1481f */
+:root { --f-orange: brightness(0) saturate(100%) invert(19%) sepia(76%) saturate(644%) hue-rotate(328deg) brightness(193%) contrast(124%); }
+.poster__perso img { filter: var(--f-orange); translate: none; }
+.jr-card__sit { translate: none; filter: var(--f-orange) drop-shadow(1.4px 0 0 var(--paper)) drop-shadow(-1.4px 0 0 var(--paper)) drop-shadow(0 1.4px 0 var(--paper)) drop-shadow(0 -1.4px 0 var(--paper)); }
+
+/* FAQ sur mobile : défilement plus léger (pas de masque dégradé ni de flou derrière l'en-tête pendant que la page défile) */
+@media (max-width: 900px) {
+  .faq-page .fc__view { -webkit-mask: none; mask: none; }
+  .faq-page .fc__stick::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 120px; background: linear-gradient(var(--orange), transparent); pointer-events: none; z-index: 3; }
+  .faq-page .fc__bar { z-index: 6; }
+  html:has(.faq-page) .hdr.is-solid { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--paper); }
+  .faq-page .fc__stick { transform: translateZ(0); }
+  .faq-page .fc__thread { backface-visibility: hidden; }
+}
+/* fabrication, téléphone : « Nos engagements » sur une seule colonne */
+@media (max-width: 600px) { .engage__grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .egg { aspect-ratio: auto; min-height: 0; gap: 22px; padding: 18px; } .egg__fig { font-size: clamp(56px, 18vw, 84px); } .egg p { max-width: 24ch; } .egg img { height: 64px; } }
+/* FAQ, téléphone : la rangée « Autres questions » est retirée, la conversation reprend toute la hauteur */
+@media (max-width: 700px) { .faq-page .fc__dock { display: none; } .faq-page .fc__view { bottom: 0; padding-bottom: 16px; } }
+/* points de vente, tablette et téléphone : plus de défilement interne dans la liste, elle suit le défilement de la page */
+@media (max-width: 900px) { .pdv .stores { max-height: none; overflow: visible; overscroll-behavior: auto; } .pdv .stores::-webkit-scrollbar { display: none; } }
+
+/* FAQ, téléphone : entrées de bulles plus douces (moins d'amplitude), pour que le texte ne file pas vers le haut */
+@media (max-width: 700px) {
+  .faq-page .m--q.is-on { animation: fcMq .6s ease-out backwards; }
+  .faq-page .m--a.is-on { animation: fcMa .7s ease-out backwards; }
+  @keyframes fcMq { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes fcMa { from { opacity: 0; transform: translateY(12px); } }
+}
+
+/* points de vente, tablette et téléphone : recherche, filtres, puis la carte collée en haut, puis la liste qui défile dessous */
+@media (max-width: 900px) {
+  .pdv { display: flex; flex-direction: column; gap: 14px; height: auto; min-height: 0; }
+  .pdv__side { display: contents; }
+  .pdv__title { order: 1; } .pdv__search { order: 2; } .pdv__chips { order: 3; }
+  .pdv__map { order: 4; flex: none; position: sticky; top: calc(var(--hdr) + 10px); height: min(38svh, 340px); z-index: 6; box-shadow: 0 0 0 1px var(--line), 0 -10px 0 var(--paper), 0 -2px 0 10px var(--paper); }
+  .pdv__count { order: 5; margin: 0; }
+  .pdv .stores { order: 6; }
+}
+
+/* FAQ sur téléphone : conversation en lecture normale, au défilement natif (le plus fluide) */
+.fc--flow { height: auto; }
+.fc--flow .fc__stick { position: static; height: auto; overflow: visible; transform: none; }
+.fc--flow .fc__stick::after, .fc--flow .fc__bar, .fc--flow .fc__dock { display: none; }
+.fc--flow .fc__intro { position: static; inset: auto; opacity: 1; transform: none; pointer-events: auto; padding: 64px 20px 36px; min-height: calc(100svh - var(--hdr) - var(--frame) * 2 - 110px); }
+.fc--flow .fc__view { position: static; inset: auto; overflow: visible; padding: 8px 14px 40px; -webkit-mask: none; mask: none; }
+.fc--flow .fc__thread { will-change: auto; gap: 12px; }
+.fc--flow .m { display: flex; opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; animation: none !important; }
+.fc--flow .m.in { opacity: 1; transform: none; }
+.fc--flow .fc__cue { opacity: .85; }
+/* fiche produit, mobile et tablette : ordre de lecture repensé
+   fil d'Ariane → photos → (nouvelle saveur) → nom → description → caractéristiques → format → bouton « point de vente » + mention → détails (ingrédients, valeurs, conservation) → lien vers la FAQ tout en bas */
+@media (max-width: 860px) {
+  .pdp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pdp__info { display: contents; }
+  .pdp__crumb { order: 0; } .pdp__gal { order: 1; }
+  .pdp__new { order: 2; margin-bottom: -8px; } .pdp__name { order: 3; }
+  .pdp__desc { order: 4; } .pdp__tags { order: 5; } .pdp__fmt { order: 6; }
+  .pdp__cta { order: 7; } .pdp__note { order: 8; margin-top: -6px; }
+  .pdp__acc { order: 9; margin-top: 6px; }
+  .pdp__faq { order: 10; justify-self: start; margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--line); width: 100%; }
+}
+/* fiche produit, téléphone : pas de vignettes sous la photo (le format se choisit avec les pastilles « 1 L / 35 cl ») */
+@media (max-width: 700px) { .pdp__thumbs { display: none; } }
+/* fiche produit mobile : une seule ligne entre « Conservation » et le lien FAQ (celle de l'accordéon) */
+@media (max-width: 860px) { .pdp__faq { border-top: 0; padding-top: 0; margin-top: 6px; } }
+/* FAQ : les questions ont leur coin bas droit pointu, comme le coin bas gauche des réponses */
+.m--q span { border-radius: 24px 24px 6px 24px; }
+/* contact, téléphone et tablette : la phrase et les coordonnées tiennent dans la première hauteur d'écran, le formulaire reste dessous */
+@media (max-width: 860px) {
+  .ct { padding-top: 18px; }
+  .ct__top { min-height: 0; height: calc(100svh - var(--hdr) - 18px - 20px); max-height: 760px; justify-content: space-between; gap: 14px; box-sizing: border-box; }
+  .ct__intro { gap: 8px; }
+  .ct__title { font-size: clamp(28px, min(8.4vw, 4.6svh), 54px); line-height: 1.02; margin-top: 0; }
+  .ct__perso { width: clamp(64px, 11svh, 96px); margin-top: 0; justify-self: end; }
+  .ct__coords { grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 14px; font-size: clamp(14px, 2.2svh, 17px); line-height: 1.25; }
+  .ct__row:nth-child(n) { grid-column: auto; }
+  .ct__row { gap: 3px; }
+}
+@media (max-width: 860px) { .ct__title { font-size: clamp(28px, min(10.4vw, 5.9svh), 62px); } }
+/* Notre mission : autant d'espace au-dessus qu'au-dessous du bouton « Notre histoire » (au-dessus : l'écart de la grille ; au-dessous : le même écart, moins les 14 px déjà posés par la section Instagram) */
+.mission { --rg: clamp(24px, 4vh, 48px); row-gap: var(--rg); padding-bottom: calc(var(--rg) - 14px); }
+@media (max-width: 900px) { .mission { --rg: 40px; } }
+/* fabrication, ouverture, tablette et téléphone : tout tient dans la hauteur de l'écran (titre, frise des 5 étapes, personnage, phrase) */
+@media (max-width: 900px) {
+  .fab__stick { height: calc(100svh - var(--hdr)); min-height: 460px; overflow: hidden; }
+  .fab__title { font-size: clamp(40px, min(12.5vw, 8svh), 90px); }
+  .fab__a { top: 5%; } .fab__b { bottom: 5%; }
+  .fab__track { top: 50%; }
+  .fab__steps { top: 50%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding-top: 12px; font-size: 9.5px; letter-spacing: 0; }
+  .fab__steps li { flex-direction: column; gap: 2px; min-width: 0; }
+  .fab__steps li span { overflow-wrap: anywhere; }
+  .fab__guy { width: clamp(84px, 15svh, 130px); bottom: calc(50% + 18px); }
+  .fab__lead { top: calc(50% + 78px); bottom: auto; max-width: 30ch; font-size: 15px; line-height: 1.4; }
+}
+
+.fab__steps li span { letter-spacing: 0; }
+@media (max-width: 900px) { .fab__steps { font-size: 9px; } }
+
+/* fabrication, ouverture, téléphone et tablette : le voyage devient vertical (trait, point, personnage et étapes qui s'allument au défilement) */
+@media (max-width: 900px) {
+  .fab { height: 230svh; }
+  .fab__stick { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); min-height: 460px; }
+  .fab__a { top: 3%; } .fab__b { bottom: 3%; }
+  .fab__title { font-size: clamp(38px, min(11.5vw, 7svh), 84px); }
+  .fab__track { top: 24%; bottom: 19%; left: 12px; right: auto; width: 1px; height: auto; }
+  .fab__line, .fab__ink { transform-origin: top; }
+  .fab__dot { left: 50%; top: 0; margin: -4.5px 0 0 -4.5px; }
+  .fab__steps { top: 24%; bottom: 19%; left: 40px; right: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 0; padding: 0; font-size: 14px; letter-spacing: .06em; }
+  .fab__steps li { flex-direction: row; align-items: baseline; gap: 14px; opacity: .55; transition: opacity .4s var(--ease), color .4s var(--ease); }
+  .fab__steps li.is-done { opacity: 1; }
+  .fab__steps li b { font-size: 13px; }
+  .fab__steps li span { font-size: 17px; letter-spacing: .02em; overflow-wrap: normal; }
+  .fab__guy { left: auto; right: 0; top: 24%; bottom: auto; width: clamp(76px, 13svh, 110px); }
+  .fab__lead { top: 11.5%; bottom: auto; left: 0; max-width: 32ch; font-size: 14px; line-height: 1.4; }
+}
+/* fabrication, ouverture, mobile : la phrase vient après « à la bouteille », au bout du voyage */
+@media (max-width: 900px) {
+  .fab__track, .fab__steps { top: 14%; bottom: 31%; }
+  .fab__guy { top: 14%; }
+  .fab__b { bottom: calc(3% + 70px); }
+  .fab__lead { top: auto; bottom: 3%; left: 0; max-width: 34ch; font-size: 14px; line-height: 1.4; }
+}
+@media (max-width: 900px) {
+  .wheel__active { top: 142px; gap: 14px 14px; }
+  .wheel__big { font-size: clamp(84px, 27vw, 150px); }
+  .wheel__img { width: clamp(100px, 31vw, 160px); max-height: 160px; }
+  .wheel__txt h3 { font-size: clamp(36px, 11vw, 56px); }
+  .wheel__txt p { font-size: 18px; line-height: 1.45; }
+}
+
+@media (max-width: 900px) { .wheel__active { top: calc(var(--hdr) + 124px); } .wheel__txt p { max-width: 34ch; } }
+
+@media (max-width: 900px) { .wheel__active { top: calc(var(--hdr) + 15svh + 58px); } }
+/* fabrication, « Local » : le vélo-cargo arrive de l'extérieur de la carte (décalé vers la droite, légèrement coupé) */
+.egg img[src*="livraison"] { translate: 26% 0; }
+@media (max-width: 600px) { .egg img[src*="livraison"] { translate: 18% 0; } }
+.egg img[src*="livraison"] { translate: 48% 0; }
+@media (max-width: 600px) { .egg img[src*="livraison"] { translate: 32% 0; } }
+/* Ancrés ici : plus de texte centré, le titre descend en escalier (comme « De la feuille / à la bouteille »), le paragraphe et le bouton dans la colonne de droite, le personnage assis sur sa boîte en bas à gauche */
+.pledge { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; row-gap: 26px; justify-items: start; align-items: start; text-align: left; padding: clamp(36px, 6vh, 72px) clamp(20px, 3vw, 48px) clamp(40px, 7vh, 80px); min-height: clamp(420px, 62vh, 620px); }
+.pledge > .tag { grid-column: 1 / -1; }
+.pledge h2 { grid-column: 1 / -1; max-width: none; width: 100%; font-size: clamp(38px, 6.2vw, 112px); line-height: .96; }
+.pledge h2 em { display: block; text-align: right; }
+.pledge p { grid-column: 7 / 13; max-width: 46ch; justify-self: start; }
+.pledge .btn { grid-column: 7 / 13; justify-self: start; }
+.pledge__perso { left: clamp(16px, 4vw, 70px); right: auto; bottom: 0; }
+@media (max-width: 860px) {
+  .pledge { min-height: 0; row-gap: 20px; padding-bottom: 28px; }
+  .pledge h2 { font-size: clamp(34px, 10.5vw, 64px); }
+  .pledge p, .pledge .btn { grid-column: 1 / -1; }
+  .pledge__perso { position: relative; left: auto; bottom: auto; margin-top: 8px; width: 110px; }
+}
+/* Ancrés ici : « avec des gens d'ici. » démarre exactement sur la même ligne verticale que le paragraphe et le bouton qui suivent */
+.pledge h2 { font-size: clamp(34px, 5.2vw, 98px); }
+.pledge h2 em { text-align: left; margin-left: calc(50% + 10px); white-space: nowrap; }
+@media (max-width: 860px) {
+  .pledge { --ind: 14%; }
+  .pledge h2 { font-size: clamp(32px, 9.4vw, 60px); }
+  .pledge h2 em { margin-left: var(--ind); }
+  .pledge p, .pledge .btn { margin-left: var(--ind); max-width: calc(100% - var(--ind)); }
+}
+/* Ancrés ici, mobile : le personnage est centré */
+@media (max-width: 860px) { .pledge__perso { justify-self: center; margin-left: auto; margin-right: auto; } }
+@media (max-width: 860px) { .pledge__perso { grid-column: 1 / -1; } }
+/* Ancrés ici, mobile : composition classique, tout aligné à gauche (pas de décalage du titre ni du paragraphe) */
+@media (max-width: 860px) {
+  .pledge { --ind: 0px; }
+  .pledge h2 em { margin-left: 0; white-space: normal; }
+  .pledge p, .pledge .btn { margin-left: 0; max-width: none; }
+}
+/* Ancrés ici, ordinateur : « avec des gens d'ici. », le paragraphe et le bouton forment un bloc collé à droite, à la même distance du bord droit que « Brassé en Périgord » du bord gauche ; leur côté gauche est commun */
+@media (min-width: 861px) {
+  .pledge { --fs: clamp(34px, 5.2vw, 98px); --pw: calc(var(--fs) * 6.2); }
+  .pledge h2 { font-size: var(--fs); }
+  .pledge h2 em, .pledge p, .pledge .btn { margin-left: calc(100% - var(--pw)); }
+  .pledge h2 em { width: var(--pw); text-align: left; }
+  .pledge p { grid-column: 1 / -1; width: var(--pw); max-width: none; }
+  .pledge .btn { grid-column: 1 / -1; }
+}
