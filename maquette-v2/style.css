@@ -1741,3 +1741,84 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
   translate: -1500px 0; filter: drop-shadow(1500px 0 0 var(--orange)) drop-shadow(1.4px 0 0 var(--paper)) drop-shadow(-1.4px 0 0 var(--paper)) drop-shadow(0 1.4px 0 var(--paper)) drop-shadow(0 -1.4px 0 var(--paper)); }
 /* journal, petit écran : les filtres passent sur deux lignes, le personnage a sa propre place au-dessus de la première carte */
 @media (max-width: 700px) { .jr__grid { margin-top: 84px; } .jr-card__sit { left: 5%; } }
+/* Instagram : toujours une seule ligne de photos (moins de photos quand l'écran se réduit) */
+@media (max-width: 1000px) { .insta__grid { grid-template-columns: repeat(5, 1fr); } .insta__grid a:nth-child(n+6) { display: none; } }
+@media (max-width: 760px) { .insta__grid { grid-template-columns: repeat(4, 1fr); gap: 10px; } .insta__grid a:nth-child(n+5) { display: none; } }
+@media (max-width: 520px) { .insta__grid { grid-template-columns: repeat(3, 1fr); gap: 8px; } .insta__grid a:nth-child(n+4) { display: none; } }
+/* gamme sur téléphone : le titre au-dessus, la bulle du personnage en dessous sur toute la largeur (plus de texte mot par mot) */
+@media (max-width: 700px) {
+  .stage__top { flex-direction: column; align-items: stretch; gap: 14px; }
+  .stage__topr { width: 100%; max-width: none; align-items: center; gap: 14px; }
+  .stage .stage__desc { max-width: none; padding: 16px 20px; font-size: 14px; }
+  .say__perso { width: 52px; margin-top: 0; }
+  .stage__title { font-size: clamp(40px, 12vw, 56px); }
+  .stage__title span, .stage__title em { display: inline; }
+  .stage__title em { margin-left: .24em; }
+}
+@media (max-width: 700px) {
+  .stage .stage__arrow { display: none; }   /* sur téléphone, la rangée de saveurs en dessous sert de navigation */
+  .stage .pills { display: flex; flex-wrap: wrap; gap: 6px; position: static; }
+}
+/* gamme (accueil), tablette et téléphone : tout tient dans une seule hauteur d'écran (titre, bulle, bouteilles, étiquettes, bouton, saveurs) */
+@media (max-width: 900px) {
+  .home .gamme { height: calc(100svh - var(--hdr) - 10px); min-height: 520px; padding: 0; display: flex; flex-direction: column; scroll-margin-top: var(--hdr); box-sizing: border-box; }
+  .home .gamme > .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .home .stage { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding-bottom: 0; }
+  .home .stage__mid { height: auto; min-height: 0; margin: 0; }
+  .home .stage__top, .home .stage__bottom { padding: 12px 4px 0; }
+  .home .stage__bottom { padding-bottom: 6px; }
+  .home .stage .pills { gap: 5px; }
+  .home .stage .pill { padding: 1px 10px; font-size: 12px; }
+  .home .pickrow { margin-top: 8px; padding-top: 10px; }
+}
+@media (max-width: 700px) {
+  .home .stage__btn { padding: 12px 20px; font-size: 14px; }
+  .home .stage .stage__desc { padding: 12px 16px; font-size: 13px; line-height: 1.4; }
+  .home .stage__title { font-size: clamp(36px, 10.5vw, 48px); }
+}
+/* téléphone : on retire les étiquettes « 1 L » et « 35 cl » sous les bouteilles pour aérer */
+@media (max-width: 700px) { .home .stage .bt__fmt { display: none; } }
+/* Notre mission, petit écran : la queue de la bulle part du personnage (à gauche), pas de la photo au-dessus */
+@media (max-width: 900px) {
+  .mission .poster__scene { justify-items: stretch; }
+  .mission .poster__perso { width: 100%; }
+  .mission .poster__bubble { max-width: 100%; }
+  .mission .poster__bubble::after { left: -20px; top: auto; bottom: 22px; transform: none; }
+}
+
+/* gamme (accueil), téléphone : défilement vertical, une saveur par écran, sans la rangée d'étiquettes */
+.stage__vdots, .gamme__snap { display: none; }
+@media (max-width: 700px) {
+  html:has(body.home) { scroll-snap-type: y proximity; }
+  .home .gamme { --vh: calc(100svh - var(--hdr) - 10px); height: auto; min-height: 0; display: block; }
+  .home .gamme > .wrap { position: relative; display: block; height: calc(var(--n, 7) * var(--vh)); }
+  .home .stage { position: sticky; top: var(--hdr); height: var(--vh); min-height: 0; flex: none; }
+  .home .pickrow { display: none; }
+  .gamme__snap { display: block; position: absolute; left: 0; width: 1px; height: 1px; top: calc(var(--k) * var(--vh)); scroll-snap-align: start; scroll-margin-top: var(--hdr); pointer-events: none; }
+  .stage__vdots { position: absolute; right: 4px; top: 50%; translate: 0 -50%; z-index: 5; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
+  .stage__vdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--c); opacity: .28; transition: opacity .3s, transform .3s; }
+  .stage__vdots i.on { opacity: 1; transform: scale(1.5); }
+}
+/* héros : le personnage qui danse change d'image net, sans fondu (le fondu superposait deux images et le rendait flou) */
+.hx__dancer img { transition: none; }
+/* footer : blanc net, sans le léger halo flou ajouté plus haut */
+.ft__sleep { filter: invert(1); }
+/* gamme (accueil), tablette : étiquettes en lignes (plus de colonne qui passe sous les flèches), bouton à côté, bouteilles plus grandes */
+@media (min-width: 701px) and (max-width: 900px) {
+  .home .stage .pills { display: flex; flex-wrap: wrap; gap: 6px; position: static; max-width: 62%; }
+  .home .stage__bottom { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; padding-inline: 18px; }
+  .home .stage .pills, .home .stage__btn { grid-column: auto; justify-self: auto; }
+  .home .stage__top { padding-inline: 18px; }
+  .home .stage .stage__arrow--l { left: 6px; } .home .stage .stage__arrow--r { right: 6px; }
+}
+/* rangée de saveurs : la barre de défilement devient un fin trait orange sur un trait clair */
+.pickrow { scrollbar-width: thin; scrollbar-color: var(--orange) var(--line); padding-bottom: 10px; }
+.pickrow::-webkit-scrollbar { height: 2px; }
+.pickrow::-webkit-scrollbar-track { background: var(--line); border-radius: 2px; }
+.pickrow::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 2px; }
+/* gamme (accueil), tablette : on retire « 1 L » / « 35 cl » et les bouteilles passent en plus grand ; bulle plus large donc moins haute */
+@media (min-width: 701px) and (max-width: 900px) {
+  .home .stage .bt__fmt { display: none; }
+  .home .stage__mid { --ih: 120cqh; --mh: 50cqh; }
+  .home .stage__topr { width: min(400px, 56%); }
+}

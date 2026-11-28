@@ -225,9 +225,25 @@ if (stage) {
   row.addEventListener('focusin', e => { const b = e.target.closest('.pick'); if (b) show(+b.dataset.i); });
   row.addEventListener('click', e => { const b = e.target.closest('.pick'); if (b) show(+b.dataset.i); });
   { const f = new URLSearchParams(location.search).get('f'); show(f !== null && P[+f] ? +f : 0); }   /* ?f=3 : la page s'ouvre sur la saveur choisie ailleurs */
-  window.__stageShow = i => { show(i); stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); };
+  /* téléphone : la scène reste collée à l'écran pendant que la page défile ; chaque écran de défilement = une saveur (façon TikTok) */
+  const mq = matchMedia('(max-width: 700px)');
+  const wrap = stage.parentElement;
+  wrap.style.setProperty('--n', P.length);
+  wrap.insertAdjacentHTML('beforeend', P.map((_, k) => `<i class="gamme__snap" aria-hidden="true" style="--k:${k}"></i>`).join(''));
+  stage.insertAdjacentHTML('beforeend', `<div class="stage__vdots" aria-hidden="true">${P.map(() => '<i></i>').join('')}</div>`);
+  const vdots = qa('.stage__vdots i', stage);
+  const slideAt = () => { const r = wrap.getBoundingClientRect(), h = stage.offsetHeight || 1, hdrH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 64; return { r, h, d: hdrH - r.top, hdrH }; };
+  let tick = 0;
+  const onScroll = () => { if (tick || !mq.matches) return; tick = requestAnimationFrame(() => { tick = 0; const { r, h, d } = slideAt(); if (r.bottom < 0 || r.top > innerHeight) return; const k = Math.max(0, Math.min(P.length - 1, Math.round(d / h))); show(k); vdots.forEach((v, j) => v.classList.toggle('on', j === k)); }); };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+  const _show = show;
+  window.__stageShow = i => {
+    if (mq.matches) { const { r, h, hdrH } = slideAt(); scrollTo({ top: scrollY + r.top - hdrH + i * h, behavior: reduced ? 'auto' : 'smooth' }); show(i); return; }
+    show(i); stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  };
+  if (mq.matches) { const f = new URLSearchParams(location.search).get('f'); if (f !== null && P[+f]) addEventListener('load', () => { const { r, h, hdrH } = slideAt(); scrollTo({ top: scrollY + r.top - hdrH + (+f) * h }); }, { once: true }); }
   /* les saveurs du hero ouvrent la gamme sur la saveur choisie */
-  qa('[data-flavor]').forEach(a => a.addEventListener('click', () => show(+a.dataset.flavor)));
+  qa('[data-flavor]').forEach(a => a.addEventListener('click', e => { if (mq.matches) { e.preventDefault(); window.__stageShow(+a.dataset.flavor); } else show(+a.dataset.flavor); }));
 }
 
 /* ---------------- Cartes des saveurs : la rangée de l'accueil et la grille de la page Gamme ---------------- */
