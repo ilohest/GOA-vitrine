@@ -172,9 +172,48 @@ if (wheel) {
     act.style.left = (G.cx + R + 44) + 'px';
     wheel.style.height = mq.matches ? `${100 + (n - 1) * 70}svh` : '';
   };
+  /* le gros chiffre : le petit chiffre de la roue s'envole vers sa place en grossissant, puis les deux chiffres se déroulent
+     chacun leur tour, avec un petit rebond */
+  const digits = s => '<span class="wheel__d">' + [...s].map(c => `<i>${c}</i>`).join('') + '</span>';
+  big.innerHTML = digits(data[0].n);
+  const stick = q('.wheel__stick', wheel), root = document.documentElement;
+  const roll = (k) => {
+    const old = big.lastElementChild;
+    big.insertAdjacentHTML('beforeend', digits(data[k].n));
+    const nu = big.lastElementChild;
+    if (reduced || !nu.animate) { old.remove(); return; }
+    /* 1 · l'ancien chiffre s'efface tout de suite, sans mouvement */
+    old.remove();
+    /* 2 · le petit chiffre de la roue vole jusqu'à la place du gros, à sa taille exacte ; pendant ce temps le vrai chiffre reste caché */
+    const src = nums[k], s = src.getBoundingClientRect(), r = stick.getBoundingClientRect();
+    /* cible = les vrais chiffres (pas la boîte du compteur, plus large : sinon ils sautent vers la gauche au relais) */
+    const ci = qa('i', nu).map(e => e.getBoundingClientRect()), nb = nu.getBoundingClientRect(),
+      t = { left: ci[0].left, width: ci[ci.length - 1].right - ci[0].left, top: nb.top, height: nb.height };
+    const reveal = () => { nu.style.opacity = 1; };
+    if (!(s.width && t.width && s.right > r.left && s.left < r.right)) { reveal(); return; }
+    nu.style.opacity = 0;
+    const g = document.createElement('span'); g.className = 'wheel__ghost'; g.textContent = data[k].n;
+    g.style.left = (s.left + s.width / 2 - r.left) + 'px'; g.style.top = (s.top + s.height / 2 - r.top) + 'px';
+    stick.appendChild(g);
+    const bigPx = parseFloat(getComputedStyle(big).fontSize); g.style.fontSize = bigPx + 'px';
+    const dx = (t.left + t.width / 2) - (s.left + s.width / 2), dy = (t.top + t.height / 2) - (s.top + s.height / 2),
+      sc = 1, s0 = parseFloat(getComputedStyle(src).fontSize) / bigPx;
+    const at = (x, y, z) => `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${z})`;
+    /* il part avec l'aspect du petit chiffre (estompé, teinte douce) et devient blanc pur en volant , sans rebond ni saut :
+       le vrai chiffre prend la relève au pixel près, à la même taille, au moment où la copie s'efface */
+    const o0 = parseFloat(getComputedStyle(src).opacity) || .38, c0 = getComputedStyle(src).color;
+    const white = getComputedStyle(root).getPropertyValue('--paper').trim() || '#f6f4ef';
+    g.style.color = c0; g.style.opacity = o0;
+    const done = () => { reveal(); g.remove(); };
+    /* le mouvement est vif puis se pose doucement ; le blanc, lui, monte de façon progressive pendant tout le trajet */
+    g.animate([{ opacity: o0, color: c0 }, { opacity: 1, color: white }], { duration: 560, easing: 'cubic-bezier(.4, 0, .4, 1)', fill: 'both' });
+    g.animate([{ transform: at(0, 0, s0) }, { transform: at(dx, dy, sc) }],
+      { duration: 560, easing: 'cubic-bezier(.16, .84, .24, 1)', fill: 'both' }).finished.then(done, done);
+  };
   const show = k => {
-    shown = k; wheel.classList.add('is-swap');
-    setTimeout(() => { big.textContent = data[k].n; h3.textContent = data[k].t; pp.textContent = data[k].d; img.src = data[k].img; wheel.classList.remove('is-swap'); }, 220);
+    const first = shown < 0; shown = k; wheel.classList.add('is-swap');
+    if (!first) roll(k);
+    setTimeout(() => { h3.textContent = data[k].t; pp.textContent = data[k].d; img.src = data[k].img; wheel.classList.remove('is-swap'); }, 220);
   };
   const render = () => {
     cur += (target - cur) * .12;
@@ -183,6 +222,7 @@ if (wheel) {
       const rn = G.R + 70, xn = G.cx + rn * Math.cos(a), yn = G.cy + rn * Math.sin(a);
       nums[i].style.transform = `translate(${xn}px, ${yn}px) translate(-50%, -50%) rotate(${a * 180 / Math.PI}deg)`;
       nums[i].style.opacity = (near * .38).toFixed(3);
+      nums[i].classList.toggle('is-taken', i === shown);   /* le gros chiffre est celui-là : on ne l'affiche pas deux fois */
       dots[i].style.transform = `translate(${G.cx + G.R * Math.cos(a)}px, ${G.cy + G.R * Math.sin(a)}px)`;
       dots[i].classList.toggle('is-on', Math.abs(dd) < .5);
     });
@@ -651,6 +691,7 @@ if (document.querySelector('.nf')) {
     g.translate(c, c);
     g.fillStyle = radial(g, R, [[0, 0], [.6, .04], [.85, .26], [.95, .85], [1, .1]]);   // bord plus dense : effet de Fresnel
     g.beginPath(); g.arc(0, 0, R, 0, 6.2832); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = R * .15; g.beginPath(); g.arc(0, 0, R - g.lineWidth / 2, 0, 6.2832); g.stroke();   // contour net : en négatif (mix-blend difference), lisible sur l'orange comme sur le crème
     g.save(); g.translate(-R * .36, -R * .4); g.rotate(-.75); g.scale(1, .58);        // reflet de la fenêtre
     g.fillStyle = radial(g, R * .32, [[0, .95], [.5, .5], [1, 0]]);
     g.beginPath(); g.arc(0, 0, R * .32, 0, 6.2832); g.fill(); g.restore();
@@ -664,13 +705,12 @@ if (document.querySelector('.nf')) {
   /* z : profondeur (0 = loin, 1 = près, au-delà = flou de premier plan) */
   function make(x, y, r, z, extra = {}) {
     return Object.assign({ x, y, r, z, vx: 0, vy: 0, rise: .15 + z * .85 + rnd(0, .25), ph: rnd(0, 6.28), wob: rnd(.3, .9),
-      a: 0, target: rnd(.4, .8) * (.5 + Math.min(z, 1) * .5), life: 0, ttl: Infinity, glint: Math.random() < .25, dying: false }, extra);
+      a: 0, target: rnd(.6, .95) * (.55 + Math.min(z, 1) * .45), life: 0, ttl: Infinity, glint: Math.random() < .25, dying: false }, extra);
   }
   function spawn() {
     const x = rnd(0, W);
-    if (Math.random() < .035) return B.push(make(x, H + 40, rnd(14, 28), rnd(1.1, 1.4), { bokeh: true, target: rnd(.25, .45) }));
     const z = Math.random() ** 1.6;
-    const r = z < .5 ? rnd(.8, 1.4) + z * 2.4 : rnd(2.4, 3.6) + (z - .5) * 10;
+    const r = z < .5 ? rnd(2.2, 3) + z * 2.4 : rnd(2.4, 3.6) + (z - .5) * 10;
     if (Math.random() < .68) B.push(make(x, H + 10, r, z));
     else B.push(make(x, rnd(H * .3, H * .95), r, z, { ttl: rnd(160, 420) })); // apparition spontanée à mi-hauteur
   }
@@ -731,9 +771,9 @@ if (document.querySelector('.nf')) {
       const r = b.r * (1 + grow * .35);
       ctx.globalAlpha = Math.max(0, b.a);
       if (b.bokeh) { ctx.drawImage(BOKEH, px - r, b.y - r, r * 2, r * 2); continue; }
-      if (r < 1.8 || (b.glint && r < 3)) { const s = r * 3.4; ctx.drawImage(GLINT, px - s / 2, b.y - s / 2, s, s); continue; }
       /* la bulle ondule en montant : légère déformation élastique */
       const q2 = Math.sin(b.ph * 1.7) * .07, w = r * 2.06 * (1 + q2), h = r * 2.06 * (1 - q2);
+      ctx.globalAlpha = Math.min(1, Math.max(0, b.a) * 1.6);   /* le contour (en négatif) doit rester franc : sur l'orange, une opacité partielle le délave en gris */
       ctx.drawImage(BUB, px - w / 2, b.y - h / 2, w, h);
     }
     /* éclats */

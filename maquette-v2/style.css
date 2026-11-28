@@ -521,7 +521,14 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
 .wheel__dot { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--w2); opacity: .5; will-change: transform; }
 .wheel__dot.is-on { background: var(--paper); opacity: 1; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
 .wheel__active { position: absolute; top: 50%; display: flex; align-items: center; gap: 3.5vw; transform: translateY(-50%); }
-.wheel__big { font-family: var(--f-mono); font-size: clamp(64px, 10vw, 170px); font-weight: 500; letter-spacing: -.03em; line-height: 1; min-width: 2.2ch; }
+.wheel__big { font-family: var(--f-mono); font-size: clamp(64px, 10vw, 170px); font-weight: 500; letter-spacing: -.03em; line-height: 1; min-width: 2.2ch; position: relative; display: inline-block; vertical-align: top; }
+.wheel__num { transition: opacity .18s linear; }
+.wheel__num.is-taken { opacity: 0 !important; transition: none; }
+.wheel__d { display: flex; }
+.wheel__d i { display: block; font-style: normal; will-change: transform, opacity; }
+.wheel__ghost { position: absolute; z-index: 3; font-family: var(--f-mono); font-size: clamp(42px, 4.8vw, 74px); font-weight: 500; color: var(--paper); pointer-events: none; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.wheel__dot.is-on::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid var(--paper); animation: dotPing .9s var(--ease) both; }
+@keyframes dotPing { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.2); opacity: 0; } }
 .wheel__txt { max-width: 34ch; transition: opacity .35s var(--ease), transform .5s var(--ease); }
 .wheel__txt h3 { font-family: var(--f-display); font-weight: 400; font-size: clamp(32px, 3.6vw, 56px); line-height: 1; margin: 0 0 10px; }
 .wheel__txt p { margin: 0; color: var(--w2); font-size: 18px; }
