@@ -9,13 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261129g">
+<script>if(/[?&]hero=a/.test(location.search))document.documentElement.classList.add("hero-a")</script>
+<link rel="stylesheet" href="style.css?v=20261203u">
 </head>
 <body class="home">
 
 <header class="hdr">
   <a href="index.html" class="hdr__logo" aria-label="GOA — accueil"><span class="wordmark"></span></a>
-  <nav class="nav" aria-label="Navigation principale"><a class="tag br" href="#gamme" data-en="Range">La gamme</a><a class="tag br" href="histoire.html" data-en="Story">Histoire</a><a class="tag br" href="fabrication.html" data-en="Making">Fabrication</a><a class="tag br" href="points-de-vente.html" data-en="Where to buy">Points de vente</a><a class="tag br" href="journal.html" data-en="Journal">Journal</a><a class="tag br" href="faq.html" data-en="FAQ">FAQ</a><a class="tag br" href="contact.html" data-en="Contact">Contact</a></nav>
+  <nav class="nav" aria-label="Navigation principale"><a class="tag br" href="gamme.html" data-en="Range">La gamme</a><a class="tag br" href="histoire.html" data-en="Story">Histoire</a><a class="tag br" href="fabrication.html" data-en="Making">Fabrication</a><a class="tag br" href="points-de-vente.html" data-en="Where to buy">Points de vente</a><a class="tag br" href="journal.html" data-en="Journal">Journal</a><a class="tag br" href="faq.html" data-en="FAQ">FAQ</a><a class="tag br" href="contact.html" data-en="Contact">Contact</a></nav>
   <div class="hdr__right">
     <div class="lang tag"><button class="is-on" data-lang="fr">FR</button><span>/</span><button data-lang="en">EN</button></div>
     <a class="tag br hdr__pro" href="#" data-pro data-en="Pro area →">Espace pro →</a>
@@ -27,44 +28,56 @@
 
 <!-- ============ HERO ============ -->
 <section class="hero">
-  <div class="hero__card">
-    <div class="hero__panel" data-pop="fade">
-      <img src="img/photos/dsc05796.webp" alt="Orange sanguine, coupée">
+  <div class="hx">
+    <div class="hx__slides"><img class="hx__bg on" src="img/photos/img-0400.webp" alt="Gros plan sur un kombucha framboise hibiscus : le liquide rouge et ses bulles dans le verre" data-card="#1f6a3d" data-ink="#ffdfe4" style="object-position:50% 55%"><img class="hx__bg" src="img/photos/dsc05796-hero.webp" alt="Une orange sanguine coupée en deux" data-card="#1f5ca6" data-ink="#ffc59a" style="object-position:50% 55%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05811.webp" alt="Des citrons verts coupés et entiers" data-card="#b3262b" data-ink="#eef5a8" style="object-position:50% 50%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05752.webp" alt="Des fleurs d’hibiscus séchées" data-card="#23a9c1" data-ink="#fff4da" style="object-position:50% 50%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05856-hero.webp" alt="Des fûts en inox de la brasserie, vus de dessus" data-card="#f1481f" data-ink="#fff0dc" style="object-position:50% 55%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05838.webp" alt="Du gingembre frais, une racine coupée en deux" data-card="#1f5ca6" data-ink="#ffe27a" style="object-position:40% 62%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05936-hero.webp" alt="Les bulles d’un kombucha qui fermente, vues de près" data-card="#7a2c90" data-ink="#ffe9a6" style="object-position:55% 50%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05777.webp" alt="Des feuilles de thé noir en vrac" data-card="#f1481f" data-ink="#fff0dc" style="object-position:50% 50%" loading="lazy"></div>
+    <div class="hx__shade"></div>
+    <p class="hx__lead hx__aside" data-en="A living, organic, unpasteurised kombucha, brewed by hand. Festive, sparkling, nothing like soda.">Un kombucha vivant, bio et non pasteurisé, brassé à la main. Festif, pétillant, loin du soda.</p>
+    <span class="wordmark hx__mark" aria-hidden="true"></span>
+    <div class="stopmo hx__dancer" data-hop data-frames="dancer,dancer-2,dancer-3,dancer-4" data-fps="1"></div>
+    <div class="hx__card" data-pop>
+      <span class="hx__count tag" data-en="7 flavours">7 saveurs</span>
+      <ul class="hx__claims"><li>Bio · AB</li><li>Vivant · non pasteurisé</li><li>Brassé en Périgord</li></ul>
+      <div class="hx__top">
+        <h1 class="serif hx__title"><span data-en="Ancestral elixir,">Élixir ancestral,</span> <em data-en="a source of goodness.">source de bienfaits.</em></h1>
+      </div>
+      <div class="hx__mid" aria-hidden="true"></div>
+      <div class="hx__facts">
+        <p class="hx__big serif"><span><b data-en="4.3 g sugars">4,3&nbsp;g de sucres</b></span><span><b>20&nbsp;kcal</b></span></p>
+        <p class="hx__per tag" data-en="per 100 ml">pour 100 ml</p>
+      </div>
     </div>
-    <div class="hero__main">
-      <div class="hero__cols">
-        <div class="hcol" data-pop style="--d:.2s"><p data-en="A living, organic, unpasteurised kombucha, brewed by hand. Festive, sparkling, nothing like soda.">Un kombucha vivant, bio et non pasteurisé, brassé à la main. Festif, pétillant, loin du soda.</p></div>
-        <div class="hcol" data-pop style="--d:.32s"><ul><li><a href="#gamme" data-flavor="0">Cola Chaï</a></li><li><a href="#gamme" data-flavor="1">Citron Gingembre</a></li><li><a href="#gamme" data-flavor="2">Framboise Hibiscus</a></li><li><a href="#gamme" data-flavor="3">Mangue Vanille</a></li><li><a href="#gamme" data-flavor="4">Orange sanguine Cardamome</a></li><li><a href="#gamme" data-flavor="5">Pomme Fleur de sureau</a></li><li><a href="#gamme" data-flavor="6">Passion Mojito</a></li></ul></div>
-      </div>
-      <div class="hero__bottom">
-        <h1 class="serif hero__title" data-pop style="--d:.45s"><span data-en="Ancestral elixir,">Élixir ancestral,</span> <em data-en="a source of goodness.">source de bienfaits.</em></h1>
-        <a class="btn" data-pop style="--d:.6s" href="#gamme"><span data-en="Discover the range">Découvrir la gamme</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M2 8l5 5 5-5"/></svg></a>
-      </div>
+    <div class="hx__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hx__btns">
+      <a class="btn btn--paper" href="gamme.html"><span data-en="Discover the range">Découvrir la gamme</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
+      <a class="btn btn--paper" href="points-de-vente.html"><span data-en="Where to buy">Où nous trouver</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
     </div>
   </div>
 </section>
 
-<!-- ============ LA GAMME : toute la gamme d'un coup d'œil, la saveur survolée en grand ============ -->
-<section class="gamme" id="gamme">
-  <div class="wrap">
-    <div class="stage" data-pop>
-      <div class="stage__top">
-        <div><span class="tag tag--soft stage__tag"></span><h3 class="serif stage__title"></h3><span class="stage__fruit" aria-hidden="true"></span></div>
-        <div class="stage__topr"><p class="stage__desc"></p></div>
-      </div>
-      <div class="stage__mid">
-        <img class="stage__bottle" alt="">
-      </div>
-      <div class="stage__bottom">
-        <ul class="pills"></ul>
-        <a class="btn stage__btn" href="points-de-vente.html"><span data-en="Where to buy">Trouver un point de vente</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
-      </div>
-
-        <button class="stage__arrow stage__arrow--l" aria-label="Saveur précédente"><svg viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 2 4 24l16 22"/></svg></button>
-        <button class="stage__arrow stage__arrow--r" aria-label="Saveur suivante"><svg viewBox="0 0 24 48" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l16 22L4 46"/></svg></button>
-    </div>
-    <div class="pickrow" role="group" aria-label="La gamme"></div>
+<!-- ============ LES SAVEURS : une rangée de cartes sous le héros ============ -->
+<section class="gstrip" id="saveurs">
+  <div class="gstrip__head">
+    <h2 class="serif" data-pop data-en="Our seven <em>flavours</em>">Nos sept <em>saveurs</em></h2>
+    <a class="btn btn--line" href="gamme.html" data-pop style="--d:.1s"><span data-en="The whole range">Toute la gamme</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
   </div>
+  <div class="gstrip__wrap" data-pop style="--d:.15s">
+    <div class="gstrip__track" data-cards="strip"></div>
+    <button class="gstrip__next" aria-label="Saveurs suivantes"><svg viewBox="0 0 34 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h31M26 1l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<!-- ============ NOTRE MISSION : une phrase, une équipe ============ -->
+<section class="mission" id="mission">
+  <div class="mission__txt">
+    <span class="tag" data-pop data-en="Our mission">Notre mission</span>
+    <h2 class="serif" data-pop style="--d:.08s" data-en="A living, organic drink, from here, <em>to drink better together.</em>">Une boisson vivante, bio et d’ici, <em>pour mieux boire, ensemble.</em></h2>
+    <p data-pop style="--d:.16s" data-en="We are a small team based in Saint-Geniès, in the Périgord. We brew by hand a healthy, tasty kombucha with no additives, made with organic ingredients at a fair price. A local drink, with a global spirit.">Nous sommes une petite équipe installée à Saint-Geniès, en Périgord. Nous brassons à la main un kombucha sain, savoureux et sans additifs, avec des ingrédients bio, à un prix juste. Une boisson locale, avec un esprit global.</p>
+    <a class="btn btn--line" data-pop style="--d:.24s" href="histoire.html"><span data-en="Our story">Notre histoire</span> <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
+  </div>
+  <figure class="mission__fig" data-pop style="--d:.12s">
+    <img src="img/photos/dsc04347-grand.webp" alt="L’équipe GOA dans la brasserie, à Saint-Geniès" loading="lazy">
+    <figcaption class="tag tag--soft" data-en="The team, in the brewery">L’équipe, dans la brasserie</figcaption>
+  </figure>
 </section>
 
 <!-- ============ AFFICHE : un petit dialogue ============ -->
@@ -101,7 +114,7 @@
       <p class="ft__phrase">Élixir <em>ancestral,</em> source de <em>bienfaits,</em> brassé en <em>Périgord&nbsp;Noir.</em></p>
     </div>
     <nav class="ft__nav" aria-label="Pied de page">
-      <a href="index.html#gamme">La gamme</a><a href="histoire.html">Notre histoire</a><a href="fabrication.html">Fabrication</a>
+      <a href="gamme.html">La gamme</a><a href="histoire.html">Notre histoire</a><a href="fabrication.html">Fabrication</a>
       <a href="points-de-vente.html">Points de vente</a><a href="journal.html">Journal</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a>
     </nav>
     <div class="ft__legal"><img class="ft__sleep" src="img/persos/dormir.webp" alt=""><span>© 2026 La Brasserie de GOA — 24590 Saint-Geniès</span><a href="#">Mentions légales</a><a href="https://isaure-lohest.com/" target="_blank" rel="noopener">Website by Isaure ↗</a></div>
@@ -125,6 +138,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261129g"></script>
+<script src="app.js?v=20261203u"></script>
 </body>
 </html>

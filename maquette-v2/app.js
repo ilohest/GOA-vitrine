@@ -64,7 +64,7 @@ const solid = () => hdr.classList.toggle('is-solid', !document.body.classList.co
 /* position du logo en haut de l'accueil : à 14 px du bord droit, pour qu'il glisse vers la gauche au défilement */
 if (document.body.classList.contains('home')) {
   const logo = q('.hdr__logo', hdr);
-  const setLogoX = () => hdr.style.setProperty('--logo-x', (hdr.clientWidth - 14 - logo.offsetWidth - parseFloat(getComputedStyle(hdr).paddingLeft)) + 'px');
+  const setLogoX = () => hdr.style.setProperty('--logo-x', (hdr.clientWidth - 34 - logo.offsetWidth - parseFloat(getComputedStyle(hdr).paddingLeft)) + 'px');
   /* recalculé dès que l'en-tête change de largeur (apparition de la barre de défilement, polices, redimensionnement) */
   setLogoX(); addEventListener('resize', setLogoX); addEventListener('load', setLogoX);
   if (window.ResizeObserver) new ResizeObserver(setLogoX).observe(hdr);
@@ -78,28 +78,91 @@ nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); 
 const openDialogs = () => qa('.pro.is-open').length;
 const dialog = (el, open) => { el.classList.toggle('is-open', open); el.setAttribute('aria-hidden', !open); document.body.style.overflow = openDialogs() ? 'hidden' : ''; };
 
+/* Silhouette d'une photo de bouteille (fond blanc) : on repère ce qui n'est pas le fond, on bouche les trous du verre clair,
+   on garde l'extérieur par remplissage depuis les bords. Sert de masque pour passer des illustrations DERRIÈRE la bouteille. */
+const silCache = new Map();
+const silhouette = src => {
+  if (silCache.has(src)) return silCache.get(src);
+  const p = new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => {
+      const W = 450, H = Math.round(W * im.height / im.width), c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H).data, N = W * H, obj = new Uint8Array(N);
+      for (let i = 0; i < N; i++) {
+        const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2], lum = (r * .3 + gg * .59 + b * .11) / 255, ch = (Math.max(r, gg, b) - Math.min(r, gg, b)) / 255;
+        obj[i] = lum < .66 || ch > .13 ? 1 : 0;
+      }
+      const grow = (a, k) => { /* dilatation k fois (voisinage 4) */
+        let cur = a;
+        for (let s = 0; s < k; s++) { const nx = new Uint8Array(N); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; nx[i] = cur[i] || (x > 0 && cur[i - 1]) || (x < W - 1 && cur[i + 1]) || (y > 0 && cur[i - W]) || (y < H - 1 && cur[i + W]) ? 1 : 0; } cur = nx; }
+        return cur;
+      };
+      const dil = grow(obj, 4), bg = new Uint8Array(N), st = [];
+      for (let x = 0; x < W; x++) { st.push(x, (H - 1) * W + x); }
+      for (let y = 0; y < H; y++) { st.push(y * W, y * W + W - 1); }
+      while (st.length) { const i = st.pop(); if (bg[i] || dil[i]) continue; bg[i] = 1; const x = i % W; if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (i >= W) st.push(i - W); if (i < N - W) st.push(i + W); }
+      /* l'intérieur = tout ce qui n'est pas le fond ; on rogne ce que la dilatation a ajouté autour */
+      const inside = new Uint8Array(N); for (let i = 0; i < N; i++) inside[i] = bg[i] ? 0 : 1;
+      const inv = new Uint8Array(N); for (let i = 0; i < N; i++) inv[i] = inside[i] ? 0 : 1;
+      const eroded = grow(inv, 4); const fin = new Uint8Array(N); for (let i = 0; i < N; i++) fin[i] = eroded[i] ? 0 : 1;
+      const out = g.createImageData(W, H);
+      for (let i = 0; i < N; i++) { out.data[i * 4] = out.data[i * 4 + 1] = out.data[i * 4 + 2] = 255; out.data[i * 4 + 3] = fin[i] ? 255 : 0; }
+      const c2 = document.createElement('canvas'); c2.width = W; c2.height = H; const g2 = c2.getContext('2d'); g2.putImageData(out, 0, 0);
+      const c3 = document.createElement('canvas'); c3.width = W; c3.height = H; const g3 = c3.getContext('2d'); g3.filter = 'blur(1.1px)'; g3.drawImage(c2, 0, 0);
+      res(c3.toDataURL('image/png'));
+    };
+    im.onerror = rej; im.src = src;
+  });
+  silCache.set(src, p); return p;
+};
+
 /* ---------------- La gamme : la rangée, et la saveur survolée en grand ---------------- */
 const stage = q('.stage');
 if (stage) {
   const FRUIT = { 'cola-chai': 'cola1', 'citron-gingembre': 'citron', 'framboise-hibiscus': 'framboise', 'mangue-vanille': 'mangue1', 'orange-cardamome': 'orange', 'pomme-sureau': 'pomme', 'passion-mojito': 'citron' };
   const row = q('.pickrow');
   row.innerHTML = P.map((p, i) => `<button class="pick" data-i="${i}" style="--c:${p.c}"><span class="pick__name">${full(p)}</span></button>`).join('');
-  const bottle = q('.stage__bottle', stage), pills = q('.stage__bottom .pills', stage);
+  const bottle = q('.stage__bottle--l', stage), bottleS = q('.stage__bottle--s', stage), figL = q('.bt--l', stage), figS = q('.bt--s', stage), pills = q('.stage__bottom .pills', stage);
+  /* trois ingrédients qui flottent autour des bouteilles, et un perso qui commente chaque saveur dans sa bulle */
+  const FL = { 'cola-chai': ['cola1', 'cola2', 'cola3'], 'citron-gingembre': ['citron', 'ginger1', 'ginger2'], 'framboise-hibiscus': ['framboise', 'hibiscus'], 'mangue-vanille': ['mangue1', 'vanille', 'mangue2'], 'orange-cardamome': ['orange', 'carda'], 'pomme-sureau': ['pomme', 'sureau'], 'passion-mojito': ['citron'] };   /* jamais deux fois la même illustration */
+  const SAY = { 'cola-chai': 'gouter', 'citron-gingembre': 'montrer', 'framboise-hibiscus': 'fleurs', 'mangue-vanille': 'soleil', 'orange-cardamome': 'servir', 'pomme-sureau': 'feuilles', 'passion-mojito': 'dancer' };   /* le perso qui « dit » la description */
+  const sayImg = q('.say__perso', stage);
+  const flEls = qa('.stage__fl span', stage);
   let cur = -1;
   const show = i => {
     i = (i + P.length) % P.length;
     if (i === cur) return; cur = i; const p = P[i];
     stage.style.setProperty('--c', p.c);
-    bottle.src = p.bottle ? `img/produits/${p.bottle}1.webp` : `img/etiquettes/${p.id}.webp`;
-    const fr = q('.stage__fruit', stage); fr.style.setProperty('--m', `url(img/fruits/${FRUIT[p.id]}.webp)`); fr.style.animation = 'none'; void fr.offsetWidth; fr.style.animation = '';
-    bottle.alt = `GOA ${full(p)}`; bottle.classList.toggle('label', !p.bottle);
+    const lbl = !p.bottle;
+    const setB = (img, src, cut) => { if (!cut) { img.style.maskImage = img.style.webkitMaskImage = 'none'; img.src = src; return; }
+      silhouette(src).then(m => { if (cur !== i) return; img.style.webkitMaskImage = img.style.maskImage = `url(${m})`; img.src = src; }, () => { img.src = src; }); };
+    setB(bottle, lbl ? `img/etiquettes/${p.id}.webp` : `img/produits/${p.bottle}1.webp`, !lbl);
+    if (!lbl) setB(bottleS, `img/produits/${p.bottle}35.webp`, true);
+    figL.classList.toggle('is-label', lbl); figS.hidden = lbl;
+    bottle.alt = `GOA ${full(p)}, 1 L`; bottleS.alt = lbl ? '' : `GOA ${full(p)}, 35 cl`;
+    flEls.forEach((el, k) => { const f = FL[p.id][k]; el.hidden = !f; if (f) el.style.setProperty('--m', `url(img/fruits/${f}.webp)`); });
     q('.stage__tag', stage).textContent = p.isNew ? 'Nouvelle saveur' : '';
     q('.stage__title', stage).innerHTML = `<span>${p.a}</span><em>${p.b}</em>`;
     q('.stage__desc', stage).textContent = p.desc;
-    pills.innerHTML = [`Thé ${p.the.toLowerCase()}`, p.notes, '4,3 g de sucres', 'Bio', 'Non pasteurisé', p.bottle ? '1 L · 35 cl' : '1 L'].map(t => `<li><span class="pill">${t}</span></li>`).join('');
+    sayImg.src = `img/persos/${SAY[p.id]}.webp`;
+    pills.innerHTML = [`Thé ${p.the.toLowerCase()}`, p.notes, '4,3 g de sucres', 'Bio', 'Non pasteurisé'].map(t => `<li><span class="pill">${t}</span></li>`).join('');
     qa('.pick', row).forEach((b, k) => b.classList.toggle('is-on', k === i));
-    [bottle, q('.stage__title', stage), q('.stage__tag', stage), q('.stage__desc', stage)].forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+    /* chaque élément rejoue son entrée : les bouteilles montent, le disque et les ingrédients éclatent, le perso parle */
+    [figL, figS, ...flEls, q('.stage__title', stage), q('.stage__tag', stage), q('.stage__desc', stage), sayImg].forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
   };
+  /* la souris fait bouger la scène : les bouteilles, le disque et les ingrédients suivent à des profondeurs différentes */
+  if (!reduced && matchMedia('(hover: hover)').matches) {
+    let tx = 0, ty = 0, mx = 0, my = 0, run = 0;
+    const loop = () => {
+      mx += (tx - mx) * .09; my += (ty - my) * .09;
+      stage.style.setProperty('--mx', mx.toFixed(3)); stage.style.setProperty('--my', my.toFixed(3));
+      run = Math.abs(tx - mx) + Math.abs(ty - my) > .002 ? requestAnimationFrame(loop) : 0;
+    };
+    const go = () => { if (!run) run = requestAnimationFrame(loop); };
+    stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2; go(); });
+    stage.addEventListener('pointerleave', () => { tx = ty = 0; go(); });
+  }
   /* un clic toutes les 350 ms au plus : évite l'emballement quand on spamme la flèche */
   let lastStep = 0;
   const step = d => { const t = performance.now(); if (t - lastStep < 350) return; lastStep = t; show(cur + d); };
@@ -114,10 +177,38 @@ if (stage) {
   row.addEventListener('mouseover', e => { const b = e.target.closest('.pick'); if (b && hover) show(+b.dataset.i); });
   row.addEventListener('focusin', e => { const b = e.target.closest('.pick'); if (b) show(+b.dataset.i); });
   row.addEventListener('click', e => { const b = e.target.closest('.pick'); if (b) show(+b.dataset.i); });
-  show(0);
+  { const f = new URLSearchParams(location.search).get('f'); show(f !== null && P[+f] ? +f : 0); }   /* ?f=3 : la page s'ouvre sur la saveur choisie ailleurs */
+  window.__stageShow = i => { show(i); stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); };
   /* les saveurs du hero ouvrent la gamme sur la saveur choisie */
   qa('[data-flavor]').forEach(a => a.addEventListener('click', () => show(+a.dataset.flavor)));
 }
+
+/* ---------------- Cartes des saveurs : la rangée de l'accueil et la grille de la page Gamme ---------------- */
+const cardHTML = (p, i) => {
+  const tile = p.bottle
+    ? `<img class="gc__b gc__b--l" src="img/produits/${p.bottle}1.webp" alt="" loading="lazy"><img class="gc__b gc__b--s" src="img/produits/${p.bottle}35.webp" alt="" loading="lazy">`
+    : `<img class="gc__lbl" src="img/etiquettes/${p.id}.webp" alt="" loading="lazy">`;
+  const tags = [`Thé ${p.the.toLowerCase()}`, 'Bio', p.bottle ? '1 L · 35 cl' : '1 L'].map(t => `<i>${t}</i>`).join('');
+  return `<a class="gc${p.bottle ? '' : ' gc--no35'}" href="gamme.html?f=${i}" data-i="${i}" style="--c:${p.c}" aria-label="${full(p)}"><span class="gc__tile">${tile}</span><span class="gc__name serif"><span>${p.a}</span> <em>${p.b}</em></span><span class="gc__tags">${tags}</span></a>`;
+};
+qa('[data-cards]').forEach(box => {
+  box.innerHTML = P.map(cardHTML).join('');
+  qa('.gc', box).forEach((c, i) => { c.setAttribute('data-pop', ''); c.style.setProperty('--d', Math.min(i, 6) * .06 + 's'); io.observe(c); });
+});
+document.addEventListener('click', e => {   /* sur la page Gamme, une carte rouvre la scène sur sa saveur */
+  const c = e.target.closest('.gc'); if (!c || !window.__stageShow) return;
+  e.preventDefault(); window.__stageShow(+c.dataset.i);
+});
+const gcards = q('.gcards');
+if (gcards) {
+  const grid = q('.gcards__grid', gcards), tabs = qa('.gcards__tabs button', gcards);
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.toggle('is-on', x === t)); grid.dataset.fmt = t.dataset.fmt;
+    qa('.gc', grid).forEach((c, i) => { c.classList.remove('is-swap'); void c.offsetWidth; c.style.setProperty('--d', i * .05 + 's'); c.classList.add('is-swap'); });
+  }));
+}
+const gstrip = q('.gstrip');
+if (gstrip) { const tr = q('.gstrip__track', gstrip); q('.gstrip__next', gstrip).addEventListener('click', () => { const c = q('.gc', tr); tr.scrollBy({ left: (c ? c.getBoundingClientRect().width + 14 : 300) * 2, behavior: reduced ? 'auto' : 'smooth' }); }); }
 
 /* ---------------- Espace pro ---------------- */
 const pro = q('.pro');
@@ -202,7 +293,7 @@ if (wheel) {
     /* il part avec l'aspect du petit chiffre (estompé, teinte douce) et devient blanc pur en volant , sans rebond ni saut :
        le vrai chiffre prend la relève au pixel près, à la même taille, au moment où la copie s'efface */
     const o0 = parseFloat(getComputedStyle(src).opacity) || .38, c0 = getComputedStyle(src).color;
-    const white = getComputedStyle(root).getPropertyValue('--paper').trim() || '#f6f4ef';
+    const white = getComputedStyle(root).getPropertyValue('--paper').trim() || '#FCFBF7';
     g.style.color = c0; g.style.opacity = o0;
     const done = () => { reveal(); g.remove(); };
     /* le mouvement est vif puis se pose doucement ; le blanc, lui, monte de façon progressive pendant tout le trajet */
@@ -738,7 +829,8 @@ if (document.querySelector('.nf')) {
     if (Math.abs(dy) > .5) lastScroll = now;
     const inHero = !!heroEl && heroEl.getBoundingClientRect().bottom > H * .35;
     const idle = now - lastScroll > IDLE;
-    const active = inHero || idle;
+    const scrolling = now - lastScroll < 220;      /* dès qu'on défile, tout s'efface vite, même dans le haut de l'accueil */
+    const active = idle && !inHero && !scrolling;      /* jamais sur le héros ; ailleurs, seulement après un moment d'inactivité */
     if (active && B.length < max() && Math.random() < (inHero ? .09 : .06)) spawn();
     const speed = Math.hypot(m.vx, m.vy);
     par += ((m.x > -9000 ? m.x / W - .5 : 0) - par) * .05;
@@ -765,7 +857,7 @@ if (document.querySelector('.nf')) {
       b.y += b.vy - b.rise - dy * (.08 + b.z * .45);   // profondeur au scroll : les plans proches filent plus vite
 
       if (!b.dying && (b.life > b.ttl || b.y < H * .06 || !active)) b.dying = true;   // on reprend le scroll : fondu
-      b.a += b.dying ? (active ? -.02 : -.035) : (b.target - b.a) * (inHero ? .04 : .015);
+      b.a += b.dying ? (active ? -.02 : -.12) : (b.target - b.a) * (inHero ? .04 : .015);
       if (b.dead || b.a <= 0 || b.y < -40 || px < -40 || px > W + 40) { B.splice(i, 1); continue; }
 
       const r = b.r * (1 + grow * .35);
@@ -811,4 +903,37 @@ if (document.querySelector('.nf')) {
     document.documentElement.classList.add('is-leaving');
     setTimeout(() => { location.href = a.href; }, 300);
   });
+})();
+
+
+/* Héros : les photos défilent en fondu (la carte change de couleur avec elles) ; la souris déplace photo et carte à des profondeurs différentes,
+   si bien que le hublot de la bouteille montre la photo qui glisse derrière */
+(function heroCard() {
+  const hx = q('.hx'); if (!hx) return;
+  const slides = qa('.hx__bg', hx), dots = qa('.hx__dots i', hx);
+  let k = 0, visible = true;
+  const apply = i => {
+    slides.forEach((s, j) => s.classList.toggle('on', j === i)); dots.forEach((d, j) => d.classList.toggle('on', j === i));
+    hx.style.setProperty('--hx-card', slides[i].dataset.card); hx.style.setProperty('--hx-ink', slides[i].dataset.ink);
+  };
+  apply(0);
+  /* le hublot occupe exactement la zone centrale réservée de la carte : il ne peut plus passer sous le texte */
+  const card = q('.hx__card', hx), mid = q('.hx__mid', hx);
+  const fit = () => { const padT = 18, padB = 20, h = mid.offsetHeight, hole = Math.max(80, h - padT - padB); card.style.setProperty('--hole-h', hole + 'px'); card.style.setProperty('--hole-y', (mid.offsetTop + padT + hole / 2) + 'px'); };   /* offset* : insensible à l'animation d'entrée de la carte */
+  const placeMark = () => { const h = hx.getBoundingClientRect(), c = card.getBoundingClientRect(), hy = parseFloat(card.style.getPropertyValue('--hole-y')) || 0; hx.style.setProperty('--hole-h', card.style.getPropertyValue('--hole-h')); hx.style.setProperty('--mark-y', (c.top - h.top + hy * (c.height / card.offsetHeight)) + 'px'); };
+  const fitAll = () => { fit(); placeMark(); { const gap = Math.max(0, (hx.offsetHeight - card.offsetHeight) / 2), cw = card.offsetWidth, W = hx.offsetWidth, btns = q('.hx__btns', hx), dots = q('.hx__dots', hx);
+      /* alignés sur le bas de la carte seulement s'il reste la place à côté d'elle ; sinon retour à la marge du cadre */
+      hx.style.setProperty('--btn-gap', (W - btns.offsetLeft - btns.offsetWidth >= 0 && btns.offsetLeft > (W + cw) / 2 + 24 ? gap : 30) + 'px');
+      hx.style.setProperty('--dots-gap', (dots.offsetLeft + dots.offsetWidth < (W - cw) / 2 - 24 ? gap : 30) + 'px'); } hx.style.setProperty('--card-w', card.offsetWidth + 'px'); };
+  fitAll(); addEventListener('resize', fitAll); addEventListener('load', fitAll); setTimeout(fitAll, 1600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll); if (window.ResizeObserver) new ResizeObserver(fitAll).observe(card);
+  if (!reduced && slides.length > 1) {
+    if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .2 }).observe(hx);
+    setInterval(() => { if (visible && !document.hidden) apply(k = (k + 1) % slides.length); }, 5200);
+  }
+  if (reduced || !matchMedia('(hover: hover)').matches) return;
+  let tx = 0, ty = 0, mx = 0, my = 0, run = 0;
+  const loop = () => { mx += (tx - mx) * .08; my += (ty - my) * .08; hx.style.setProperty('--mx', mx.toFixed(3)); hx.style.setProperty('--my', my.toFixed(3)); run = Math.abs(tx - mx) + Math.abs(ty - my) > .002 ? requestAnimationFrame(loop) : 0; };
+  const go = () => { if (!run) run = requestAnimationFrame(loop); };
+  hx.addEventListener('pointermove', e => { const r = hx.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - .5) * 2; ty = ((e.clientY - r.top) / r.height - .5) * 2; go(); });
+  hx.addEventListener('pointerleave', () => { tx = ty = 0; go(); });
 })();
