@@ -1567,7 +1567,7 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
   .gamme-page .gpage h1 { font-size: min(5.2vw, 9svh, 84px); line-height: 1; }
   .gamme-page { container-type: inline-size; }
   /* L = ce qui reste de hauteur d'écran une fois le titre, les cartes et leurs noms posés ; on le répartit autour du titre pour que le bas des noms soit toujours à 14 px du bas de l'écran (l'écart entre deux cartes) */
-  .gamme-page .gpage, .gamme-page .gcards__grid { --L: max(0px, calc(100svh - var(--hdr) - 20px - min(5.2vw, 9svh, 84px) - 18px - 1.3 * (100cqw - 70px) / 4 - 10px - clamp(24px, 2vw, 34px) - 14px)); }
+  .gamme-page .gpage, .gamme-page .gcards__grid { --L: min(max(0px, calc(100svh - var(--hdr) - 20px - min(5.2vw, 9svh, 84px) - 18px - 1.3 * (100cqw - 70px) / 4 - 10px - clamp(24px, 2vw, 34px) - 14px)), 136px); }   /* plafonné : sur un écran haut et étroit, l'espace libre ne gonfle plus les marges autour du titre */
   .gamme-page .gpage { padding-top: calc(20px + var(--L) * .4); }
   .gamme-page .gcards { padding-top: 0; }
   .gamme-page .gcards__grid { margin-top: calc(18px + var(--L) * .6); }
@@ -2005,3 +2005,58 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
   .pledge p { grid-column: 1 / -1; width: var(--pw); max-width: none; }
   .pledge .btn { grid-column: 1 / -1; }
 }
+/* fiche produit, « Les autres saveurs » : comme sur la page Gamme, pas d'étiquettes sous le titre des cartes */
+.pdp-more .gc__tags { display: none; }
+/* héros, téléphone : phrase alignée à gauche et bouton « Où nous trouver » à droite, sur les bords de la carte */
+@media (max-width: 600px) {
+  .hx .hx__aside { text-align: left; }
+  html:not(.hero-a) .hx .hx__btns { width: 88%; max-width: 440px; margin: 16px auto 0; justify-content: flex-end; }
+}
+/* héros, téléphone : la phrase sur le kombucha est plus grande */
+@media (max-width: 600px) { .hx .hx__aside { font-size: clamp(20px, 6.1vw, 26px); line-height: 1.14; } }
+
+/* héros : la phrase sur le kombucha vit dans la carte, sous le slogan (plus sur la photo) */
+.hx__card .hx__sub { margin: clamp(8px, 1.2vh, 14px) 0 0; max-width: 32ch; font-family: var(--f-display); font-size: clamp(17px, 1.3vw, 22px); line-height: 1.2; letter-spacing: -.003em; color: var(--hx-ink); opacity: .9; transition: color .9s ease; }
+@media (max-width: 600px) { .hx__card .hx__sub { font-size: clamp(16px, 4.5vw, 19px); max-width: none; } }
+.hx__card .hx__sub { max-width: 40ch; }
+.hx__card .hx__sub { margin-top: clamp(6px, .9vh, 10px); }
+
+/* « 7 saveurs » mène à la gamme */
+.hx__count { z-index: 3; cursor: pointer; text-decoration: none; transition: opacity .25s, transform .35s var(--pop); }
+.hx__count:hover, .hx__count:focus-visible { text-decoration: underline; text-underline-offset: 4px; transform: translateX(-3px); }
+
+/* FAQ, première vue : le personnage est à gauche du texte, debout sur la limite basse de la zone orange (blanc sur l'aplat orange) */
+.fc__perso { position: absolute; left: clamp(24px, 8vw, 150px); bottom: -1px; width: clamp(96px, 10vw, 160px); height: auto; filter: invert(1) brightness(1.1); pointer-events: none; }
+@media (max-width: 700px) {
+  .fc--flow .fc__intro { position: relative; }
+  .fc--flow .fc__perso { left: 18px; bottom: 0; width: 92px; }
+}
+
+/* contact, « Questions fréquentes » : le personnage au miroir est sous le titre, à gauche, ses pieds sur la ligne du bas de la dernière question */
+.faqs__head { align-content: space-between; }
+.faqs__perso { width: clamp(84px, 8.2vw, 124px); height: auto; justify-self: start; align-self: end; margin-bottom: -1px; pointer-events: none; }
+@media (max-width: 860px) {
+  .faqs__head { grid-template-columns: 1fr auto; align-items: end; }
+  .faqs__perso { width: 72px; justify-self: end; margin-bottom: 0; }
+}
+
+/* journal : le personnage a exactement la couleur du texte (aplat var(--orange) découpé par le dessin, plutôt qu'un filtre approché) */
+.jr-card__sit { display: block; height: auto; aspect-ratio: 421 / 700; background: var(--orange); -webkit-mask: url(img/persos/perso-mixte-2.webp) center / contain no-repeat; mask: url(img/persos/perso-mixte-2.webp) center / contain no-repeat; filter: drop-shadow(1.2px 0 0 var(--paper)) drop-shadow(-1.2px 0 0 var(--paper)) drop-shadow(0 1.2px 0 var(--paper)) drop-shadow(0 -1.2px 0 var(--paper)); translate: none; }
+
+/* histoire : le soleil à droite du grand texte, en rotation lente et continue autour du centre de sa spirale */
+.hs-intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(20px, 3vw, 56px); align-items: center; }
+.hs-intro .hs-small { grid-column: 1 / -1; }
+.hs-sun { width: clamp(88px, 9.6vw, 156px); height: auto; align-self: center; transform-origin: 48% 59%; animation: hsSpin 48s linear infinite; pointer-events: none; will-change: transform; }
+@keyframes hsSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hs-sun { animation: none; } }
+@media (max-width: 860px) { .hs-intro { grid-template-columns: 1fr; } .hs-sun { grid-row: 2; justify-self: end; width: 104px; margin-top: 18px; } }
+.hs-intro { column-gap: calc(clamp(88px, 9.6vw, 156px) * .4); }
+.hs-sun { --sw: clamp(88px, 9.6vw, 156px); width: var(--sw); margin-right: calc(var(--sw) * .3); }
+@media (max-width: 860px) { .hs-intro { column-gap: 0; } .hs-sun { --sw: 80px; width: var(--sw); margin-right: calc(var(--sw) * .3); } }
+
+/* histoire : le soleil est de la couleur du texte (aplat orange découpé par le dessin) */
+.hs-sun { display: block; height: auto; aspect-ratio: 632 / 700; background: var(--orange); -webkit-mask: url(img/persos/soleil.webp) center / contain no-repeat; mask: url(img/persos/soleil.webp) center / contain no-repeat; }
+
+/* gamme : le personnage au scoby est debout sur le bord haut du pied de page, près du côté droit */
+.ft--scoby { position: relative; }
+.ft__scoby { position: absolute; right: clamp(24px, 9vw, 170px); bottom: calc(100% - 2px); width: clamp(62px, 6vw, 96px); height: auto; pointer-events: none; z-index: 2; }

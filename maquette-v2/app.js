@@ -552,7 +552,7 @@ if (matchMedia('(pointer: fine)').matches && !reduced) {
   const label = cur.firstChild;
   const TEXTS = [
     ['.stage__arrow--l', 'Préc.'], ['.stage__arrow--r', 'Suiv.'], ['.pick', 'Voir'], ['.stage__btn', 'Trouver'],
-    ['.hero .btn', 'Découvrir'], ['.insta__grid a', 'Suivre'], ['.nfr__p', 'Voir'], ['.insta__handle', 'Suivre'], ['[data-hop]', 'Clique'], ['.poster__scene', 'Suite'], ['.stores li[data-i]', 'Voir'],
+    ['.hero .btn', 'Découvrir'], ['.hx__count', 'Voir'], ['.insta__grid a', 'Suivre'], ['.nfr__p', 'Voir'], ['.insta__handle', 'Suivre'], ['[data-hop]', 'Clique'], ['.poster__scene', 'Suite'], ['.stores li[data-i]', 'Voir'],
     ['.hero__panel', ''], ['.stage__bottle', ''],
   ];
   let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, seen = false;
@@ -1120,7 +1120,7 @@ if (document.querySelector('.nf')) {
   apply(0);
   /* le hublot occupe exactement la zone centrale réservée de la carte : il ne peut plus passer sous le texte */
   const card = q('.hx__card', hx), mid = q('.hx__mid', hx);
-  const fit = () => { const padT = 18, padB = 20, h = mid.offsetHeight, hole = Math.max(80, h - padT - padB); card.style.setProperty('--hole-h', hole + 'px'); card.style.setProperty('--hole-y', (mid.offsetTop + padT + hole / 2) + 'px'); };   /* offset* : insensible à l'animation d'entrée de la carte */
+  const fit = () => { const padT = 8, padB = 10, h = mid.offsetHeight, hole = Math.max(80, h - padT - padB); card.style.setProperty('--hole-h', hole + 'px'); card.style.setProperty('--hole-y', (mid.offsetTop + padT + hole / 2) + 'px'); };   /* offset* : insensible à l'animation d'entrée de la carte */
   const placeMark = () => { const h = hx.getBoundingClientRect(), c = card.getBoundingClientRect(), hy = parseFloat(card.style.getPropertyValue('--hole-y')) || 0; hx.style.setProperty('--hole-h', card.style.getPropertyValue('--hole-h')); hx.style.setProperty('--mark-y', (c.top - h.top + hy * (c.height / card.offsetHeight)) + 'px'); };
   const fitAll = () => { fit(); placeMark(); { const gap = Math.max(0, (hx.offsetHeight - card.offsetHeight) / 2), cw = card.offsetWidth, W = hx.offsetWidth, btns = q('.hx__btns', hx), dots = q('.hx__dots', hx);
       /* alignés sur le bas de la carte seulement s'il reste la place à côté d'elle ; sinon retour à la marge du cadre */
@@ -1131,8 +1131,18 @@ if (document.querySelector('.nf')) {
   fitAll(); addEventListener('resize', fitAll); addEventListener('load', fitAll); setTimeout(fitAll, 1600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll); if (window.ResizeObserver) new ResizeObserver(fitAll).observe(card);
   if (!reduced && slides.length > 1) {
     if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .2 }).observe(hx);
-    let tm; const arm = () => { clearInterval(tm); tm = setInterval(() => { if (visible && !document.hidden) apply(k = (k + 1) % slides.length); }, 5200); };
-    arm(); window.__hxArm = arm;
+    /* défilement adouci : 8 s par photo, en pause seulement quand la souris ou le clavier est sur un bouton, et arrêt définitif après un tour complet des photos (ou dès que l'on choisit une photo avec les points) */
+    let tm, steps = 0, held = false;
+    const stop = () => { clearInterval(tm); tm = 0; };
+    const arm = () => { clearInterval(tm); tm = setInterval(() => {
+      if (!visible || document.hidden || held) return;
+      apply(k = (k + 1) % slides.length); steps++;
+      if (k === 0 && steps >= slides.length) stop();
+    }, 8000); };
+    const hot = '.btn, a, button, [role=button]';   /* pause seulement sur un élément cliquable : le reste du héros défile même sous la souris */
+    hx.addEventListener('pointerover', e => { if (e.target.closest(hot)) held = true; }); hx.addEventListener('pointerout', e => { if (e.target.closest(hot)) held = false; });
+    hx.addEventListener('focusin', () => { held = true; }); hx.addEventListener('focusout', () => { held = false; });
+    arm(); window.__hxArm = stop;   /* un clic sur un point : le visiteur prend la main, le défilement s'arrête */
   }
   dots.forEach((d, j) => {
     d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', 'Image ' + (j + 1));
