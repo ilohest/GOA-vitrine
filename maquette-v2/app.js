@@ -199,10 +199,9 @@ if (stage) {
     if (i === cur) return; cur = i; const p = P[i];
     stage.style.setProperty('--c', p.c);
     const lbl = !p.bottle;
-    const setB = (img, src, cut) => { if (!cut) { img.style.maskImage = img.style.webkitMaskImage = 'none'; img.src = src; return; }
-      silhouette(src).then(m => { if (cur !== i) return; img.style.webkitMaskImage = img.style.maskImage = `url(${m})`; img.src = src; }, () => { img.src = src; }); };
-    setB(bottle, lbl ? `img/etiquettes/${p.id}.webp` : `img/produits/${p.bottle}1.webp`, !lbl);
-    if (!lbl) setB(bottleS, `img/produits/${p.bottle}35.webp`, true);
+    const setB = (img, src) => { img.style.maskImage = img.style.webkitMaskImage = 'none'; img.src = src; };   /* bouteilles détourées : plus de masque calculé */
+    setB(bottle, lbl ? `img/etiquettes/${p.id}.webp` : `img/produits/${p.bottle}1.webp?v=4`, !lbl);
+    if (!lbl) setB(bottleS, `img/produits/${p.bottle}35.webp?v=4`, true);
     figL.classList.toggle('is-label', lbl); figS.hidden = lbl;
     bottle.alt = `GOA ${full(p)}, 1 L`; bottleS.alt = lbl ? '' : `GOA ${full(p)}, 35 cl`;
     flEls.forEach((el, k) => { const f = FL[p.id][k]; el.hidden = !f; if (f) el.style.setProperty('--m', `url(img/fruits/${f}.webp)`); });
@@ -290,7 +289,7 @@ if (stage) {
 const TILE = { 'cola-chai': '#cc5f2a', 'citron-gingembre': '#ffe198', 'framboise-hibiscus': '#da5c6b', 'mangue-vanille': '#ffcb3b', 'orange-cardamome': '#fc6531', 'pomme-sureau': '#c3df51', 'passion-mojito': '#62d7e0' };
 /* size : 'both' (les deux bouteilles sur la carte, par défaut) ; 'l' / 's' pour une seule taille */
 const cardHTML = (p, i, size = 'both') => {
-  const img = (cls, f) => `<img class="gc__b gc__b--${cls}" src="img/produits/${p.bottle}${f}.webp" alt="" loading="lazy">`;
+  const img = (cls, f) => `<img class="gc__b gc__b--${cls}" src="img/produits/${p.bottle}${f}.webp?v=4" alt="" loading="lazy">`;
   const tile = !p.bottle ? `<img class="gc__lbl" src="img/etiquettes/${p.id}.webp" alt="" loading="lazy">`
     : size === 'l' ? img('l', 1) : size === 's' ? img('s', 35) : img('l', 1) + img('s', 35);
   const fmt = size === 'l' || !p.bottle && size !== 'both' ? '1 L' : size === 's' ? '35 cl' : p.bottle ? '1 L · 35 cl' : '1 L';
@@ -302,8 +301,12 @@ qa('[data-cards]').forEach(box => {
     const f = +(new URLSearchParams(location.search).get('f') || 0);
     box.innerHTML = [1, 2, 3, 4].map(k => { const i = (f + k) % P.length; return cardHTML(P[i], i); }).join('');
   } else box.innerHTML = P.map((p, i) => cardHTML(p, i)).join('');
-  if (box.dataset.cards === 'grid' && box.children[1]) box.children[1].insertAdjacentHTML('afterbegin', '<img class="gc__perso" src="img/persos/presenter.webp" alt="">');   /* le perso à genoux présente le deuxième produit de la gamme */
-  qa('.gc__b', box).forEach(img => { const src = img.getAttribute('src'); silhouette(src).then(m => { img.style.webkitMaskImage = img.style.maskImage = `url(${m})`; img.classList.add('is-cut'); }, () => img.classList.add('is-cut')); });
+  if (box.dataset.cards === 'grid' && box.children[1]) {   /* le perso à genoux présente un produit : le 4e sur ordinateur et tablette, le 2e sur téléphone */
+    const pr = document.createElement('img'); pr.className = 'gc__perso'; pr.src = 'img/persos/presenter.webp'; pr.alt = '';
+    const mqP = matchMedia('(max-width: 700px)'), place = () => { const t = box.children[mqP.matches ? 1 : 3] || box.children[1]; if (pr.parentNode !== t) t.prepend(pr); };
+    place(); (mqP.addEventListener ? mqP.addEventListener('change', place) : mqP.addListener(place));
+  }
+  qa('.gc__b', box).forEach(img => { const src = img.getAttribute('src'); img.classList.add('is-cut'); });
   qa('.gc', box).forEach((c, i) => { c.setAttribute('data-pop', ''); c.style.setProperty('--d', Math.min(i, 6) * .06 + 's'); io.observe(c); });
 });
 document.addEventListener('click', e => {   /* sur la page Gamme, une carte rouvre la scène sur sa saveur */
@@ -328,11 +331,11 @@ if (pdp) {
   const views = p.bottle ? ['both', 'l', 's', 'label'] : ['label'];
   const VN = { both: 'Les deux formats', l: '1 L', s: '35 cl', label: 'L’étiquette' };
   const pv = (view, cls = '') => {
-    const img = (c, n) => `<img class="gc__b gc__b--${c}" src="img/produits/${p.bottle}${n}.webp" alt="">`;
+    const img = (c, n) => `<img class="gc__b gc__b--${c}" src="img/produits/${p.bottle}${n}.webp?v=4" alt="">`;
     const inner = view === 'label' ? `<img class="gc__lbl" src="img/etiquettes/${p.id}.webp" alt="">` : view === 'l' ? img('l', 1) : view === 's' ? img('s', 35) : img('l', 1) + img('s', 35);
     return `<span class="gc__tile pv pv--${view} ${cls}" style="--tile:${TILE[p.id]}">${inner}</span>`;
   };
-  const cut = root => qa('.gc__b', root).forEach(im => { const src = im.getAttribute('src'); silhouette(src).then(m => { im.style.webkitMaskImage = im.style.maskImage = `url(${m})`; im.classList.add('is-cut'); }, () => im.classList.add('is-cut')); });
+  const cut = root => qa('.gc__b', root).forEach(im => { const src = im.getAttribute('src'); im.classList.add('is-cut'); });
   const ingr = p.ingr.replace(/\s*\(texte à confirmer\)/, ''), todo = /texte à confirmer/.test(p.ingr);
   const bio = p.the ? `Thé ${p.the.toLowerCase()}` : '';
   const fmts = p.bottle ? [['l', '1 L'], ['s', '35 cl']] : [['label', '1 L']];

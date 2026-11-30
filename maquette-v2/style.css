@@ -13,7 +13,7 @@
   --ink: #f1481f;                                  /* tout le texte et les filets en orange (réf. re_). Revenir au brun : #251b15 */
   --ink-2: color-mix(in srgb, var(--ink) 90%, var(--paper));
   --terra: #f1481f;                               /* l'orange de la marque : texte, filets, pastilles, pied de page */
-  --orange: #f1481f;
+  --orange: var(--terra);                          /* alias de l'orange de la marque : tout ce qui est orange (dont le bonhomme du dialogue) suit --terra */
   --line: color-mix(in srgb, var(--ink) 18%, transparent);
   --c: #b3262b;                                   /* couleur de la saveur courante */
 
@@ -1120,7 +1120,7 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
   translate: calc(var(--mx, 0) * 16px) calc(var(--my, 0) * 10px); }
 .bt--s img { transform: perspective(1100px) rotateY(calc(var(--mx, 0) * 12deg)) rotateX(calc(var(--my, 0) * -6deg)) rotate(calc(6deg + var(--mx, 0) * -2deg)); translate: calc(var(--mx, 0) * 26px) calc(var(--my, 0) * 14px) }
 .bt__fmt { position: absolute; left: 51%; transform: translateX(-50%); padding: 3px 14px; border-radius: 99px; font-family: var(--f-display); font-size: 17px; background: var(--paper); color: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; transition: color .4s; }
-.bt--l .bt__fmt { top: calc(91% + 10px); } .bt--s .bt__fmt { top: calc(76% + 10px); }
+.bt--l .bt__fmt { top: calc(91% + 22px); } .bt--s .bt__fmt { top: calc(76% + 22px); }   /* même ligne : la 35 cl est descendue de 15 % de sa hauteur, donc 76 % + 15 % = 91 % ; 22 px de marge car les bouteilles s'inclinent */
 .bt--l.is-label { aspect-ratio: 1566 / 763; --lw: min(58cqw, 66cqh * 2.05); height: auto; width: var(--lw); margin-left: calc(var(--lw) / -2); top: 50%; translate: 0 -50%; }
 .bt--l.is-label img { border-radius: 4px; }
 .bt--l.is-label .bt__fmt { top: calc(100% + 14px); }
@@ -2060,3 +2060,26 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
 /* gamme : le personnage au scoby est debout sur le bord haut du pied de page, près du côté droit */
 .ft--scoby { position: relative; }
 .ft__scoby { position: absolute; right: clamp(24px, 9vw, 170px); bottom: calc(100% - 2px); width: clamp(62px, 6vw, 96px); height: auto; pointer-events: none; z-index: 2; }
+
+/* bouteilles détourées (PNG transparents) : plus de fusion multiply ni de masque */
+.stage__bottle, .pick__tile img, .drawer__media img, .gc__b { mix-blend-mode: normal; }
+
+/* pied de page : la page active est mise en avant (italique soulignée, comme dans l'en-tête) */
+.ft__nav a[aria-current="page"] { font-style: italic; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .14em; }
+
+/* menu mobile : la FAQ y figure aussi (absente de l'en-tête ordinateur, où elle est au pied de page) */
+.nav .nav__faq { display: none; }
+@media (max-width: 1000px) { .nav .nav__faq { display: block; } }
+
+/* pied de page : le personnage de l'embouteillage est debout sur la ligne du bas, à gauche de celui qui dort */
+.ft__bottling { position: absolute; right: clamp(140px, 35vw, 610px); bottom: 100%; width: clamp(66px, 6vw, 99px); height: auto; filter: drop-shadow(0 0 .5px #fff); opacity: 1; pointer-events: none; }
+
+/* dialogue de l'accueil : le bonhomme prend la couleur de la variable --orange (filtre SVG « goaOrange » dans index.html, qui lit var(--orange)) : changer la variable change tout d'un coup */
+.poster__perso img { filter: url(#goaOrange); }
+/* le pied de page met ses enfants à 80 % d'opacité (sauf le bonhomme couché) : le personnage de l'embouteillage reste lui aussi à 100 %, d'où son blanc plus pâle jusque-là */
+.ft__legal > .ft__bottling { opacity: 1; filter: none; }
+
+/* cartes de saveur : tous les titres en orange de la marque (le fond de la carte et la bouteille portent déjà la couleur de la saveur) */
+.gc__name { color: var(--terra); }
+/* fiche produit : le titre de la saveur en orange de la marque, comme sur la page Gamme */
+.pdp__name { color: var(--terra); }
