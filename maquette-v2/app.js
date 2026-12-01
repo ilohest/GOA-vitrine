@@ -1114,11 +1114,11 @@ if (document.querySelector('.nf')) {
    si bien que le hublot de la bouteille montre la photo qui glisse derrière */
 (function heroCard() {
   const hx = q('.hx'); if (!hx) return;
-  const slides = qa('.hx__bg', hx), dots = qa('.hx__dots i', hx);
+  const slides = qa('.hx__bg', hx);
   let k = 0, visible = true;
   const apply = i => {
-    slides.forEach((s, j) => s.classList.toggle('on', j === i)); dots.forEach((d, j) => d.classList.toggle('on', j === i));
-    hx.style.setProperty('--hx-card', slides[i].dataset.card); hx.style.setProperty('--hx-ink', slides[i].dataset.ink);
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    /* la carte et ses textes ne changent plus avec la photo : fond blanc du site (--paper), textes orange du site (--terra) : voir .hx dans style.css */
   };
   apply(0);
   /* le hublot occupe exactement la zone centrale réservée de la carte : il ne peut plus passer sous le texte */
@@ -1131,35 +1131,18 @@ if (document.querySelector('.nf')) {
   const fit = () => { wide(); const padT = 8, padB = 10, h = mid.offsetHeight, hole = Math.max(80, h - padT - padB); card.style.setProperty('--hole-h', hole + 'px'); if (hx.classList.contains('hx--wide')) card.style.setProperty('--hole-r', (padR + colW / 2 - hole * 100 / 263 / 2) + 'px'); card.style.setProperty('--hole-y', (mid.offsetTop + padT + hole / 2) + 'px'); };   /* offset* : insensible à l'animation d'entrée de la carte */
   const placeMark = () => { const h = hx.getBoundingClientRect(), c = card.getBoundingClientRect(), hy = parseFloat(card.style.getPropertyValue('--hole-y')) || 0; hx.style.setProperty('--hole-h', card.style.getPropertyValue('--hole-h')); const wd = hx.classList.contains('hx--wide'), my = wd ? card.offsetTop - card.offsetHeight / 2 + hy : c.top - h.top + hy * (c.height / card.offsetHeight);   /* desktop : mesure par offset, insensible à l'animation d'entrée de la carte (sinon le logo se décale de quelques pixels à la fin) */ hx.style.setProperty('--mark-y', my + 'px');
     /* le logo suit l'inclinaison de la carte : même transformation, centrée sur le centre de la carte */
-    if (hx.classList.contains('hx--wide')) { const mx = parseFloat(hx.style.getPropertyValue('--mark-x')) || 0; hx.style.setProperty('--mark-ox', (card.offsetLeft + card.offsetWidth / 2 - mx) + 'px'); hx.style.setProperty('--mark-oy', (card.offsetTop - my) + 'px'); } };
+    if (hx.classList.contains('hx--wide')) { const mx = parseFloat(hx.style.getPropertyValue('--mark-x')) || 0; hx.style.setProperty('--mark-ox', (card.offsetLeft + card.offsetWidth / 2 - mx) + 'px'); hx.style.setProperty('--mark-oy', (card.offsetTop - my) + 'px');
+      /* le danseur : à mi-distance entre la fin de la phrase et les « 4,3 g de sucres », aligné sur le texte, et il suit la carte comme le logo */
+      const sub = q('.hx__sub', hx), facts = q('.hx__facts', hx), dn = q('.hx__dancer', hx);
+      if (sub && facts && dn) { const dy = card.offsetTop - card.offsetHeight / 2 + (sub.offsetTop + sub.offsetHeight + facts.offsetTop) / 2, dx = card.offsetLeft + (parseFloat(getComputedStyle(card).paddingLeft) || 0), dcx = dx + dn.offsetWidth / 2;
+        hx.style.setProperty('--dn-x', dx + 'px'); hx.style.setProperty('--dn-y', dy + 'px'); hx.style.setProperty('--dn-ox', (card.offsetLeft + card.offsetWidth / 2 - dcx) + 'px'); hx.style.setProperty('--dn-oy', (card.offsetTop - dy) + 'px'); } } };
   const fitAll = () => { fit(); placeMark(); { const gap = Math.max(0, (hx.offsetHeight - card.offsetHeight) / 2), cw = card.offsetWidth, W = hx.offsetWidth, btns = q('.hx__btns', hx), dots = q('.hx__dots', hx);
       /* alignés sur le bas de la carte seulement s'il reste la place à côté d'elle ; sinon retour à la marge du cadre */
       hx.style.setProperty('--lead-top', gap + 'px'); hx.classList.remove('hx--stack'); const rowOk = W - btns.offsetLeft - btns.offsetWidth >= 0 && btns.offsetLeft > (hx.classList.contains('hx--wide') ? gap + cw : (W + cw) / 2) + 24;
       if (!rowOk && innerWidth > 860) hx.classList.add('hx--stack');
       hx.style.setProperty('--btn-gap', (rowOk || hx.classList.contains('hx--stack') ? gap : (gap >= btns.offsetHeight + 36 ? (gap - btns.offsetHeight) / 2 : 30)) + 'px');
-      hx.style.setProperty('--dots-gap', (dots.offsetLeft + dots.offsetWidth < (W - cw) / 2 - 24 ? gap : 30) + 'px'); } hx.style.setProperty('--card-w', card.offsetWidth + 'px'); };
+      if (dots) hx.style.setProperty('--dots-gap', (dots.offsetLeft + dots.offsetWidth < (W - cw) / 2 - 24 ? gap : 30) + 'px'); } hx.style.setProperty('--card-w', card.offsetWidth + 'px'); };
   fitAll(); addEventListener('resize', fitAll); addEventListener('load', fitAll); setTimeout(fitAll, 1600); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll); if (window.ResizeObserver) new ResizeObserver(fitAll).observe(card);
-  if (!reduced && slides.length > 1) {
-    if (window.IntersectionObserver) new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .2 }).observe(hx);
-    /* défilement adouci : 8 s par photo, en pause seulement quand la souris ou le clavier est sur un bouton, et arrêt définitif après un tour complet des photos (ou dès que l'on choisit une photo avec les points) */
-    let tm, steps = 0, held = false;
-    const stop = () => { clearInterval(tm); tm = 0; };
-    const arm = () => { clearInterval(tm); tm = setInterval(() => {
-      if (!visible || document.hidden || held) return;
-      apply(k = (k + 1) % slides.length); steps++;
-      if (k === 0 && steps >= slides.length) stop();
-    }, 8000); };
-    const hot = '.btn, a, button, [role=button]';   /* pause seulement sur un élément cliquable : le reste du héros défile même sous la souris */
-    hx.addEventListener('pointerover', e => { if (e.target.closest(hot)) held = true; }); hx.addEventListener('pointerout', e => { if (e.target.closest(hot)) held = false; });
-    hx.addEventListener('focusin', () => { held = true; }); hx.addEventListener('focusout', () => { held = false; });
-    arm(); window.__hxArm = stop;   /* un clic sur un point : le visiteur prend la main, le défilement s'arrête */
-  }
-  dots.forEach((d, j) => {
-    d.setAttribute('role', 'button'); d.tabIndex = 0; d.setAttribute('aria-label', 'Image ' + (j + 1));
-    const pick = () => { apply(k = j); if (window.__hxArm) window.__hxArm(); };
-    d.addEventListener('click', pick);
-    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-  });
   if (reduced || !matchMedia('(hover: hover)').matches) return;
   let tx = 0, ty = 0, mx = 0, my = 0, run = 0;
   const loop = () => { mx += (tx - mx) * .08; my += (ty - my) * .08; hx.style.setProperty('--mx', mx.toFixed(3)); hx.style.setProperty('--my', my.toFixed(3)); run = Math.abs(tx - mx) + Math.abs(ty - my) > .002 ? requestAnimationFrame(loop) : 0; };

@@ -13,6 +13,7 @@
   --ink: #f1481f;                                  /* tout le texte et les filets en orange (réf. re_). Revenir au brun : #251b15 */
   --ink-2: color-mix(in srgb, var(--ink) 90%, var(--paper));
   --terra: #f1481f;                               /* l'orange de la marque : texte, filets, pastilles, pied de page */
+  --dancer-color: #f1471f;                         /* couleur du bonhomme qui danse dans le hero (filtre SVG « goaDancer » dans index.html) */
   --orange: var(--terra);                          /* alias de l'orange de la marque : tout ce qui est orange (dont le bonhomme du dialogue) suit --terra */
   --line: color-mix(in srgb, var(--ink) 18%, transparent);
   --c: #b3262b;                                   /* couleur de la saveur courante */
@@ -1230,7 +1231,7 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
    puis glisse à gauche au défilement.
    ========================================================= */
 .hero { position: relative; height: 100svh; min-height: 700px; padding: 14px; background: var(--paper); }
-.hx { --hx-card: #1f6a3d; --hx-ink: #ffdfe4; --mx: 0; --my: 0; position: relative; height: 100%; border-radius: var(--r); overflow: hidden; background: #3a0d12; }
+.hx { --hx-card: var(--paper); --hx-ink: var(--terra); --mx: 0; --my: 0; position: relative; height: 100%; border-radius: var(--r); overflow: hidden; background: #3a0d12; }
 .hx__slides { position: absolute; inset: -4%; translate: calc(var(--mx) * -16px) calc(var(--my) * -12px); transition: translate .2s linear; }
 .hx__bg { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.3s ease-in-out; }
 .hx__bg.on { opacity: 1; }
@@ -2137,3 +2138,15 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
 @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
   html:not(.hero-a) .hx.hx--wide .hx__mark { transform-origin: calc(50% + var(--mark-ox, 0px)) calc(50% + var(--mark-oy, 0px)); transform: perspective(1400px) rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg)); }   /* même mouvement que la carte */
 }
+@media (min-width: 861px) {
+  html:not(.hero-a) .hx.hx--wide .hx__dancer { left: var(--dn-x, 0px); top: var(--dn-y, 50%); bottom: auto; translate: 0 -50%; z-index: 3; }
+}
+@media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+  html:not(.hero-a) .hx.hx--wide .hx__dancer { transform-origin: calc(50% + var(--dn-ox, 0px)) calc(50% + var(--dn-oy, 0px)); transform: perspective(1400px) rotateY(calc(var(--mx) * 5deg)) rotateX(calc(var(--my) * -4deg)); }
+}
+
+/* le danseur du hero prend la couleur de --dancer-color */
+.hx__dancer { filter: url(#goaDancer); }
+
+/* photo très claire (verre et glaçons) : assombrie un peu pour que le logo blanc reste lisible dans la bouteille */
+.hx__bg--dim { filter: brightness(.74) saturate(1.08); }

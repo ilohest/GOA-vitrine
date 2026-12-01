@@ -10,10 +10,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <script>if(/[?&]hero=a/.test(location.search))document.documentElement.classList.add("hero-a")</script>
-<link rel="stylesheet" href="style.css?v=20261209E">
+<link rel="stylesheet" href="style.css?v=20261209K">
 </head>
 <body class="home">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="goaOrange" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feFlood flood-color="#f1481f" style="flood-color: var(--orange)" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="goaOrange" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feFlood flood-color="#f1481f" style="flood-color: var(--orange)" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter><filter id="goaDancer" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feFlood flood-color="#f1471f" style="flood-color: var(--dancer-color)" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></svg>
 
 <header class="hdr">
   <a href="index.html" class="hdr__logo" aria-label="GOA — accueil"><span class="wordmark"></span></a>
@@ -30,7 +30,14 @@
 <!-- ============ HERO ============ -->
 <section class="hero">
   <div class="hx">
-    <div class="hx__slides"><img class="hx__bg on" src="img/photos/img-0400.webp" alt="Gros plan sur un kombucha framboise hibiscus : le liquide rouge et ses bulles dans le verre" data-card="#1f6a3d" data-ink="#ffdfe4" style="object-position:50% 55%"><img class="hx__bg" src="img/photos/dsc05796-hero.webp" alt="Une orange sanguine coupée en deux" data-card="#1f5ca6" data-ink="#ffc59a" style="object-position:50% 55%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05811.webp" alt="Des citrons verts coupés et entiers" data-card="#b3262b" data-ink="#eef5a8" style="object-position:50% 50%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05752.webp" alt="Des fleurs d’hibiscus séchées" data-card="#23a9c1" data-ink="#fff4da" style="object-position:50% 50%" loading="lazy"><img class="hx__bg hx__bg--flip" src="img/photos/dsc05856-hero.webp" alt="Des fûts en inox de la brasserie, vus de dessus" data-card="#f1481f" data-ink="#fff0dc" style="object-position:50% 48%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05838.webp" alt="Du gingembre frais, une racine coupée en deux" data-card="#1f5ca6" data-ink="#ffe27a" style="object-position:40% 62%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05936-hero.webp" alt="Les bulles d’un kombucha qui fermente, vues de près" data-card="#7a2c90" data-ink="#ffe9a6" style="object-position:55% 50%" loading="lazy"><img class="hx__bg" src="img/photos/dsc05777.webp" alt="Des feuilles de thé noir en vrac" data-card="#f1481f" data-ink="#fff0dc" style="object-position:50% 50%" loading="lazy"></div>
+    <div class="hx__slides"><script>
+/* une seule photo en fond, tirée au sort à chaque chargement (jamais la même deux fois de suite) */
+(function(){var L=[{"src": "img/photos/img-0400.webp", "alt": "Gros plan sur un kombucha framboise hibiscus : le liquide rouge et ses bulles dans le verre", "card": "#1f6a3d", "ink": "#ffdfe4", "pos": "50% 55%", "flip": false}, {"src": "img/photos/dsc05796-hero.webp", "alt": "Une orange sanguine coupée en deux", "card": "#1f5ca6", "ink": "#ffc59a", "pos": "50% 55%", "flip": false}, {"src": "img/photos/dsc05811.webp", "alt": "Des citrons verts coupés et entiers", "card": "#b3262b", "ink": "#eef5a8", "pos": "50% 50%", "flip": false}, {"src": "img/photos/dsc01851-hero.webp", "alt": "Un verre de kombucha framboise sur une caisse en bois, devant des hortensias rouges", "card": "#1f5ca6", "ink": "#ffe3e8", "pos": "50% 32%", "flip": false, "dim": true}, {"src": "img/photos/dsc05856-hero.webp", "alt": "Des fûts en inox de la brasserie, vus de dessus", "card": "#f1481f", "ink": "#fff0dc", "pos": "50% 48%", "flip": true}, {"src": "img/photos/dsc05838.webp", "alt": "Du gingembre frais, une racine coupée en deux", "card": "#1f5ca6", "ink": "#ffe27a", "pos": "40% 62%", "flip": false}, {"src": "img/photos/dsc05936-hero.webp", "alt": "Les bulles d’un kombucha qui fermente, vues de près", "card": "#7a2c90", "ink": "#ffe9a6", "pos": "55% 50%", "flip": false}, {"src": "img/photos/dsc05777.webp", "alt": "Des feuilles de thé noir en vrac", "card": "#f1481f", "ink": "#fff0dc", "pos": "50% 50%", "flip": false}],k=0,last=-1;try{last=+localStorage.getItem('goaHero');}catch(e){}
+k=Math.floor(Math.random()*L.length);if(L.length>1&&k===last)k=(k+1+Math.floor(Math.random()*(L.length-1)))%L.length;
+try{localStorage.setItem('goaHero',k);}catch(e){}
+var p=L[k],hx=document.currentScript.closest('.hx');
+document.currentScript.parentNode.insertAdjacentHTML('beforeend','<img class="hx__bg on'+(p.flip?' hx__bg--flip':'')+(p.dim?' hx__bg--dim':'')+'" src="'+p.src+'" alt="'+p.alt+'" data-card="'+p.card+'" data-ink="'+p.ink+'" style="object-position:'+p.pos+'">');})();
+</script></div>
     <div class="hx__shade"></div>
     <span class="wordmark hx__mark" aria-hidden="true"></span>
     <div class="stopmo hx__dancer" data-hop data-frames="dancer,dancer-2,dancer-3,dancer-4" data-fps="1"></div>
@@ -47,7 +54,6 @@
         <p class="hx__per tag" data-en="per 100 ml">pour 100 ml</p>
       </div>
     </div>
-    <div class="hx__dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="hx__btns">
       <span class="hx__sit"><img class="hx__sitter" src="img/persos/perso-mixte-4.webp" alt=""><a class="btn btn--paper" href="points-de-vente.html"><span data-en="Where to buy">Où nous trouver</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a></span>
     </div>
@@ -136,6 +142,6 @@
 </footer>
 
 
-<script src="app.js?v=20261209E"></script>
+<script src="app.js?v=20261209K"></script>
 </body>
 </html>
