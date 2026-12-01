@@ -14,6 +14,7 @@
   --ink-2: color-mix(in srgb, var(--ink) 90%, var(--paper));
   --terra: #f1481f;                               /* l'orange de la marque : texte, filets, pastilles, pied de page */
   --dancer-color: #f1471f;                         /* couleur du bonhomme qui danse dans le hero (filtre SVG « goaDancer » dans index.html) */
+  --tile-strength: 55%;                           /* intensité des fonds de couleur des saveurs (100 % = couleur pleine, plus bas = plus pâle, mélangé au blanc du site) */
   --orange: var(--terra);                          /* alias de l'orange de la marque : tout ce qui est orange (dont le bonhomme du dialogue) suit --terra */
   --line: color-mix(in srgb, var(--ink) 18%, transparent);
   --c: #b3262b;                                   /* couleur de la saveur courante */
@@ -2150,3 +2151,9 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
 
 /* photo très claire (verre et glaçons) : assombrie un peu pour que le logo blanc reste lisible dans la bouteille */
 .hx__bg--dim { filter: brightness(.74) saturate(1.08); }
+
+/* gamme : le personnage est un peu plus grand (desktop) */
+@media (min-width: 901px) { .say__perso { width: clamp(76px, 7.8vw, 130px); margin-top: 8px; } .home .stage__topr, .stage__topr { width: min(460px, 50%); } }
+
+/* fonds des saveurs plus pâles : la couleur de la saveur mélangée au blanc du site (réglage : --tile-strength) */
+.gc__tile { background: color-mix(in srgb, var(--tile, var(--paper-2)) var(--tile-strength), var(--paper)); }
