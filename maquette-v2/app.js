@@ -77,7 +77,7 @@ requestAnimationFrame(() => qa('[data-pop]').forEach(el => {
 
 /* ---------------- En-tête ---------------- */
 const hdr = q('.hdr'), burger = q('.burger'), nav = q('.nav');
-const solid = () => hdr.classList.toggle('is-solid', !document.body.classList.contains('home') || scrollY > 40);
+const solid = () => hdr.classList.toggle('is-solid', !document.body.classList.contains('home') || document.body.classList.contains('home-b') || scrollY > 40);
 /* position du logo en haut de l'accueil : à 14 px du bord droit, pour qu'il glisse vers la gauche au défilement */
 if (document.body.classList.contains('home')) {
   const logo = q('.hdr__logo', hdr);
@@ -1123,11 +1123,18 @@ if (document.querySelector('.nf')) {
   apply(0);
   /* le hublot occupe exactement la zone centrale réservée de la carte : il ne peut plus passer sous le texte */
   const card = q('.hx__card', hx), mid = q('.hx__mid', hx);
-  const fit = () => { const padT = 8, padB = 10, h = mid.offsetHeight, hole = Math.max(80, h - padT - padB); card.style.setProperty('--hole-h', hole + 'px'); card.style.setProperty('--hole-y', (mid.offsetTop + padT + hole / 2) + 'px'); };   /* offset* : insensible à l'animation d'entrée de la carte */
-  const placeMark = () => { const h = hx.getBoundingClientRect(), c = card.getBoundingClientRect(), hy = parseFloat(card.style.getPropertyValue('--hole-y')) || 0; hx.style.setProperty('--hole-h', card.style.getPropertyValue('--hole-h')); hx.style.setProperty('--mark-y', (c.top - h.top + hy * (c.height / card.offsetHeight)) + 'px'); };
+  /* desktop : carte élargie vers la gauche (même distance au bord que le haut), bouteille grande dans la colonne de droite */
+  let colW = 0, padR = 0;
+  const wide = () => { const on = innerWidth > 860 && !document.documentElement.classList.contains('hero-a'); hx.classList.toggle('hx--wide', on); if (!on) return;
+    const h = card.offsetHeight, W = hx.offsetWidth, gap = (hx.offsetHeight - h) / 2, cw = W / 2 + h * .37 - gap; colW = h * .56; padR = parseFloat(getComputedStyle(card).paddingRight) || 24;
+    hx.style.setProperty('--cx', gap + 'px'); hx.style.setProperty('--cw2', cw + 'px'); hx.style.setProperty('--col', colW + 'px'); hx.style.setProperty('--mark-x', (gap + cw - padR - colW / 2) + 'px'); };
+  const fit = () => { wide(); const padT = 8, padB = 10, h = mid.offsetHeight, hole = Math.max(80, h - padT - padB); card.style.setProperty('--hole-h', hole + 'px'); if (hx.classList.contains('hx--wide')) card.style.setProperty('--hole-r', (padR + colW / 2 - hole * 100 / 263 / 2) + 'px'); card.style.setProperty('--hole-y', (mid.offsetTop + padT + hole / 2) + 'px'); };   /* offset* : insensible à l'animation d'entrée de la carte */
+  const placeMark = () => { const h = hx.getBoundingClientRect(), c = card.getBoundingClientRect(), hy = parseFloat(card.style.getPropertyValue('--hole-y')) || 0; hx.style.setProperty('--hole-h', card.style.getPropertyValue('--hole-h')); const wd = hx.classList.contains('hx--wide'), my = wd ? card.offsetTop - card.offsetHeight / 2 + hy : c.top - h.top + hy * (c.height / card.offsetHeight);   /* desktop : mesure par offset, insensible à l'animation d'entrée de la carte (sinon le logo se décale de quelques pixels à la fin) */ hx.style.setProperty('--mark-y', my + 'px');
+    /* le logo suit l'inclinaison de la carte : même transformation, centrée sur le centre de la carte */
+    if (hx.classList.contains('hx--wide')) { const mx = parseFloat(hx.style.getPropertyValue('--mark-x')) || 0; hx.style.setProperty('--mark-ox', (card.offsetLeft + card.offsetWidth / 2 - mx) + 'px'); hx.style.setProperty('--mark-oy', (card.offsetTop - my) + 'px'); } };
   const fitAll = () => { fit(); placeMark(); { const gap = Math.max(0, (hx.offsetHeight - card.offsetHeight) / 2), cw = card.offsetWidth, W = hx.offsetWidth, btns = q('.hx__btns', hx), dots = q('.hx__dots', hx);
       /* alignés sur le bas de la carte seulement s'il reste la place à côté d'elle ; sinon retour à la marge du cadre */
-      hx.style.setProperty('--lead-top', gap + 'px'); hx.classList.remove('hx--stack'); const rowOk = W - btns.offsetLeft - btns.offsetWidth >= 0 && btns.offsetLeft > (W + cw) / 2 + 24;
+      hx.style.setProperty('--lead-top', gap + 'px'); hx.classList.remove('hx--stack'); const rowOk = W - btns.offsetLeft - btns.offsetWidth >= 0 && btns.offsetLeft > (hx.classList.contains('hx--wide') ? gap + cw : (W + cw) / 2) + 24;
       if (!rowOk && innerWidth > 860) hx.classList.add('hx--stack');
       hx.style.setProperty('--btn-gap', (rowOk || hx.classList.contains('hx--stack') ? gap : (gap >= btns.offsetHeight + 36 ? (gap - btns.offsetHeight) / 2 : 30)) + 'px');
       hx.style.setProperty('--dots-gap', (dots.offsetLeft + dots.offsetWidth < (W - cw) / 2 - 24 ? gap : 30) + 'px'); } hx.style.setProperty('--card-w', card.offsetWidth + 'px'); };
