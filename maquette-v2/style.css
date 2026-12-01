@@ -2157,3 +2157,13 @@ html.is-leaving .ft { opacity: 0; transform: translateY(18px); }
 
 /* fonds des saveurs plus pâles : la couleur de la saveur mélangée au blanc du site (réglage : --tile-strength) */
 .gc__tile { background: color-mix(in srgb, var(--tile, var(--paper-2)) var(--tile-strength), var(--paper)); }
+
+/* FAQ mobile : le texte de la première vue ne passe plus sous le personnage (on réserve sa hauteur en bas) */
+@media (max-width: 860px) { .fc--flow .fc__intro { padding-bottom: calc(clamp(96px, 10vw, 160px) * 1.5 + 24px); } }
+@media (max-width: 700px) { .fc--flow .fc__intro { padding-bottom: calc(92px * 1.5 + 24px); } }
+@media (max-width: 700px) { .ft__sleep { right: 12px; } }   /* footer mobile : le personnage couché un peu plus à droite */
+
+/* contact : les ingrédients et les bouteilles dessinés, tout en haut à gauche de la page (couleur = --terra, par masque) */
+.ct { position: relative; }
+.ct__deco { position: absolute; left: 14px; top: clamp(16px, 3vh, 32px); width: clamp(120px, 14vw, 220px); aspect-ratio: 900 / 1370; background: var(--terra); -webkit-mask: url(img/persos/ingredients-bouteilles.webp) center / contain no-repeat; mask: url(img/persos/ingredients-bouteilles.webp) center / contain no-repeat; pointer-events: none; }
+@media (max-width: 860px) { .ct__deco { top: 12px; width: clamp(60px, 17vw, 88px); } }   /* mobile : plus petit, pour ne pas toucher le titre */
